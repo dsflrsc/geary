@@ -568,7 +568,7 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
       await page.evaluate(() =>
         Promise.all(
           document
-            .getAnimations({ subtree: true })
+            .getAnimations()
             .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
             .map((a) => a.finished.catch(() => {})),
         ),
@@ -891,7 +891,7 @@ Test body.
       await page.evaluate(() =>
         Promise.all(
           document
-            .getAnimations({ subtree: true })
+            .getAnimations()
             .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
             .map((a) => a.finished.catch(() => {})),
         ),
