@@ -141,9 +141,13 @@ test('document offices are selected from the directory and link to matching map 
   });
   expect(located.ok()).toBe(true);
   await page.goto('/admin/documents/certificate-of-good-moral-character');
-  const osasName = 'Office of the Student Affairs and Services';
-  await page.getByRole('combobox', { name: 'Issuing office', exact: true }).fill(osasName);
-  await page.getByRole('combobox', { name: 'Step 1 office', exact: true }).fill(osasName);
+  const osasName = 'Office of the Student Affairs and Services (OSAS)';
+  const issuingCombo = page.getByRole('combobox', { name: 'Issuing office', exact: true });
+  await issuingCombo.fill('Office of the Student Affairs');
+  await page.getByRole('option', { name: new RegExp(osasName.replace(/[()]/g, '\\$&')) }).click();
+  const step1Combo = page.getByRole('combobox', { name: 'Step 1 office', exact: true });
+  await step1Combo.fill('Office of the Student Affairs');
+  await page.getByRole('option', { name: new RegExp(osasName.replace(/[()]/g, '\\$&')) }).click();
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('Document saved.')).toBeVisible();
   await page.reload();
@@ -310,7 +314,7 @@ test('directory columns and entry values can be edited and rendered with icon li
   await page.goto('/directories/' + slug);
   const table = page.getByRole('table');
   await expect(table.getByRole('columnheader', { name: 'Category / College' })).toBeVisible();
-  await expect(table.getByText('FC · Fixture College')).toBeVisible();
+  await expect(table.getByText('Fixture College (FC)')).toBeVisible();
   const emailButton = table.getByRole('button', { name: 'Email the publication' });
   await expect(emailButton).toBeVisible();
   await expect(emailButton.locator('svg')).toBeVisible();

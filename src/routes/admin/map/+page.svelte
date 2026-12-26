@@ -1508,7 +1508,35 @@
       </div>
     </div>
 
-  <form id="universal-save-form" method="POST" action="?/saveAll" use:enhance class="hidden">
+  <form id="universal-save-form" method="POST" action="?/saveAll" use:enhance={() => async ({ update, result }) => {
+    await update({ reset: false });
+    if (result.type === 'success') {
+      buildingEdits = {};
+      parkEdits = {};
+      gateEdits = {};
+      deletedBuildingIds = [];
+      deletedParkIds = [];
+      deletedGateIds = [];
+      newEntrances = [];
+      nextEntranceId = -1;
+      stagedLabels = [...data.labels];
+      stagedPaths = [...data.paths];
+      stagedCampus2Paths = [...data.campus2Paths];
+      if (selection?.type === 'building') {
+        const b = data.buildings.find((item) => item.id === selection!.id);
+        if (b) {
+          stagedName = b.name;
+          stagedShortLabel = b.shortLabel;
+          stagedInteractive = b.interactive !== false;
+          stagedFloors = b.floors ? String(b.floors) : '';
+          stagedSummary = b.summary;
+          stagedPath = b.svgPath;
+          stagedX = b.center.x;
+          stagedY = b.center.y;
+        }
+      }
+    }
+  }} class="hidden">
     <input type="hidden" name="payloadJson" value={universalPayload} />
   </form>
 

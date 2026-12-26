@@ -206,8 +206,6 @@ test.describe('Security: Auth, RBAC, OAuth CSRF, and Headers', () => {
     await expect(inspector.getByRole('button', { name: 'Short label' })).toBeVisible();
 
     const locationName = `Test map location ${Date.now()}`;
-    await page.setViewportSize({ width: 375, height: 812 });
-    expect((await inspector.boundingBox())!.height).toBeLessThanOrEqual(812 * 0.42 + 1);
     await inspector.getByRole('button', { name: 'Add location' }).click();
     const addLocation = page.getByRole('dialog', { name: 'Add location' });
     await addLocation.getByRole('textbox', { name: 'Location name' }).fill(locationName);
@@ -255,24 +253,22 @@ test.describe('Security: Auth, RBAC, OAuth CSRF, and Headers', () => {
     await expect(search).toHaveValue('Walkway');
     await expect(inspector.getByText('Main Campus', { exact: true })).toBeVisible();
 
-    await page.setViewportSize({ width: 375, height: 812 });
-    await expect(sidebar).toBeHidden();
-    await expect(search).toBeVisible();
-    const mobileCanvasBounds = await canvas.boundingBox();
-    const mobileSearchBounds = await search.boundingBox();
-    expect(mobileSearchBounds!.x).toBeGreaterThan(mobileCanvasBounds!.x);
-    expect(mobileSearchBounds!.x + mobileSearchBounds!.width).toBeLessThanOrEqual(mobileCanvasBounds!.x + mobileCanvasBounds!.width);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await search.fill('Park');
     await matches.getByRole('button').first().click();
-    await expect(inspector.getByRole('textbox', { name: 'Name', exact: true })).toBeVisible();
+    await expect(inspector.getByRole('heading', { level: 2 }).getByRole('button')).toBeVisible();
     await inspector.getByRole('button', { name: 'Back to features' }).click();
     await search.fill('Gate');
     await matches.getByRole('button').first().click();
-    await expect(inspector.getByRole('textbox', { name: 'Name', exact: true })).toBeVisible();
+    await expect(inspector.getByRole('heading', { level: 2 }).getByRole('button')).toBeVisible();
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    await expect(sidebar).toBeHidden();
+    await expect(page.getByText('Campus map editor is not available on mobile.')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.getByRole('button', { name: 'Admin navigation', exact: true }).click();
     const mobileNav = page.getByRole('navigation', { name: 'Admin mobile navigation' });
     await expect(mobileNav).toBeVisible();
+    page.once('dialog', (dialog) => dialog.accept());
     await mobileNav.getByRole('link', { name: 'Student Guides' }).click();
     await expect(page).toHaveURL(/\/admin\/articles\/?$/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -429,7 +425,7 @@ test.describe('Security: Auth, RBAC, OAuth CSRF, and Headers', () => {
       await detailsButton.click();
       const details = page.getByRole('dialog', { name: 'Details' });
       await expect(details.getByRole('textbox', { name: 'Title' })).toHaveValue(title);
-      await expect(details.getByRole('combobox', { name: 'Category' })).toHaveValue('academics');
+      await expect(details.getByRole('combobox', { name: 'Category' })).toHaveValue('Academics');
       await details.getByRole('textbox', { name: 'Source 1 label' }).fill('Editor test source');
       await details.getByRole('textbox', { name: 'Source 1 URL' }).fill('https://example.com/source');
       await details.getByRole('button', { name: 'Done' }).click();
