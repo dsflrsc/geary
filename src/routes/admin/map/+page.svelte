@@ -1522,8 +1522,9 @@
       stagedLabels = [...data.labels];
       stagedPaths = [...data.paths];
       stagedCampus2Paths = [...data.campus2Paths];
-      if (selection?.type === 'building') {
-        const b = data.buildings.find((item) => item.id === selection!.id);
+      const sel = selection;
+      if (sel?.type === 'building') {
+        const b = data.buildings.find((item) => item.id === sel.id);
         if (b) {
           stagedName = b.name;
           stagedShortLabel = b.shortLabel;
