@@ -38,6 +38,12 @@ Useful scripts from `package.json`:
 | `bun run preview` | Preview the production SvelteKit build locally |
 | `bun run test:e2e` | Run Playwright end-to-end and accessibility tests |
 
+### Environment Variables & Optional Services
+
+- **`PUBLIC_SITE_URL`:** Set in your deployment environment so canonical links, Open Graph URLs, `robots.txt`, and `sitemap.xml` resolve to your domain (defaults to `https://geary.bulsu.tools` via `.env.example` / CI).
+- **Contribution form (Turnstile):** Configure `PUBLIC_TURNSTILE_SITE_KEY` and server-only `TURNSTILE_SECRET_KEY` per environment before enabling submissions, and apply Drizzle migrations before deploying the form and dashboard together. Without valid keys, the form does not accept submissions. For local testing, use Cloudflare's documented Turnstile test keys; never use test keys in production.
+- **Ask Geary (local Workers AI):** To use real Workers AI responses during `bun run dev`, copy `.env.example` to `.env.local` and set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_API_TOKEN` (from the Cloudflare dashboard Workers AI REST API setup). Restart the dev server after changing `.env.local`. Requests use your Cloudflare account and usage limits; this REST connection is enabled only in development while deployments use their Workers AI binding.
+
 ## 2. Documentation-First Workflow
 
 The `docs/` folder is the source of truth for Geary's scope, requirements, architecture, design tokens, and testing rules:
@@ -73,7 +79,7 @@ Our standard article workflow:
 
 ## Licensing and contributions
 
-Geary's intended licensing boundaries are described in the [root README](../README.md#licensing): Apache-2.0 for software and CC BY 4.0 for original content and data, subject to the relevant rights holders' authorization. Third-party materials retain their own terms.
+Geary's licensing boundaries are described in [LICENSING.md](./LICENSING.md): Apache-2.0 for software and CC BY 4.0 for original content and data, subject to the relevant rights holders' authorization. Third-party materials retain their own terms.
 
 When submitting work, identify any material you did not create and its source and license. Submit material for these licenses only when you have the authority to do so, and preserve required notices. Contributors retain their copyrights; this project does not require copyright assignment. Maintainers should resolve uncertain permissions before representing contributor-owned material as covered by a new license.
 
