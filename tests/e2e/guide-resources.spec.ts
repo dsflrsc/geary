@@ -144,10 +144,10 @@ test('document offices are selected from the directory and link to matching map 
   const osasName = 'Office of the Student Affairs and Services (OSAS)';
   const issuingCombo = page.getByRole('combobox', { name: 'Issuing office', exact: true });
   await issuingCombo.fill('Office of the Student Affairs');
-  await page.getByRole('option', { name: new RegExp(osasName.replace(/[()]/g, '\\$&')) }).click();
+  await page.getByRole('option', { name: osasName }).click();
   const step1Combo = page.getByRole('combobox', { name: 'Step 1 office', exact: true });
   await step1Combo.fill('Office of the Student Affairs');
-  await page.getByRole('option', { name: new RegExp(osasName.replace(/[()]/g, '\\$&')) }).click();
+  await page.getByRole('option', { name: osasName }).click();
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('Document saved.')).toBeVisible();
   await page.reload();
