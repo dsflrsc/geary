@@ -7,9 +7,16 @@ Geary is an unofficial, student-managed information portal for Bulacan State Uni
 Requires **Bun** (`>= 1.x`) and **Node.js** (`>= 22.23.4`).
 
 ```sh
-bun install
-bun run dev
+bun run dev:docker
 ```
+
+Sync production Turso (read-only) into the local `sqld` libSQL server (`127.0.0.1:8080`):
+
+```sh
+bun run db:sync:dev
+```
+
+Stop containers with `bun run dev:docker:down`. For bare-metal dev without Docker, `bun install && bun run dev` still works against a local SQLite database.
 
 Set `PUBLIC_SITE_URL` in your deployment environment so canonical links, Open Graph URLs, `robots.txt`, and `sitemap.xml` resolve to your production domain (defaults to `https://geary.bulsu.tools` via `.env.example` / CI).
 
@@ -27,7 +34,10 @@ This REST connection is enabled only in development. Deployments continue to use
 
 | Command | Action |
 | :--- | :--- |
-| `bun run dev` | Start the local SvelteKit dev server at `localhost:5173` |
+| `bun run dev:docker` | Start the Docker Compose dev environment (app at `localhost:5173` + local `sqld` libSQL server at `127.0.0.1:8080`) |
+| `bun run db:sync:dev` | Pull production Turso (read-only) into the local `sqld` dev server |
+| `bun run dev:docker:down` | Stop the Docker Compose dev containers |
+| `bun run dev` | Start the bare-metal SvelteKit dev server at `localhost:5173` |
 | `bun run check` | Run TypeScript and Svelte diagnostics (`svelte-check`) |
 | `bun run build` | Build the SvelteKit SSR bundle for Vercel (`vite build`); also emits `/corpus.json` for the MCP Worker |
 | `bun run preview` | Preview the production SvelteKit build locally |
