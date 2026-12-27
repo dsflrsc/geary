@@ -17,10 +17,10 @@
   import CalendarSearch from './calendar/CalendarSearch.svelte';
 
   import type { ResourceAction } from '#lib/resource-links';
-  const { events, meta, relationships = {}, turnstileSiteKey, onAdd, onEdit, onDelete, headerAction }: {
+  const { events, meta, relationships = {}, hcaptchaSiteKey, onAdd, onEdit, onDelete, headerAction }: {
     events: readonly CalendarEvent[];
     relationships?: Record<string, ResourceAction[]>;
-    turnstileSiteKey?: string;
+    hcaptchaSiteKey?: string;
     meta: typeof ACADEMIC_CALENDAR_META;
     onAdd?: (date: string, trigger?: HTMLElement) => void;
     onEdit?: (event: CalendarEvent, trigger?: HTMLElement) => void;
@@ -379,7 +379,7 @@
 </section>
 </div>
 
-<CalendarContext {relationships} {turnstileSiteKey} {mobile} bind:open={contextOpen} bind:event={eventDetails} {anchor}
+<CalendarContext {relationships} {hcaptchaSiteKey} {mobile} bind:open={contextOpen} bind:event={eventDetails} {anchor}
   returnFocus={() => anchor?.isConnected ? anchor : todayButton}
   date={selectedDate} events={dayEvents}
   presidentialNote={meta.presidentialNote} {onAdd} {onEdit} {onDelete} />

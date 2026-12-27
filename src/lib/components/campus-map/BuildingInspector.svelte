@@ -23,6 +23,7 @@
   type SheetSnap = 'collapsed' | 'half' | 'expanded';
 
   const COLLAPSED_HEIGHT_PX = 104;
+  const ATTRIBUTION_HEIGHT_PX = 40;
   const HALF_HEIGHT_RATIO = 0.48;
   const EXPANDED_HEIGHT_RATIO = 0.82;
   const DESKTOP_MEDIA_QUERY = '(min-width: 1024px)';
@@ -32,8 +33,10 @@
     hasInteractiveBuildings?: boolean;
     relationships: Record<string, ResourceAction[]>;
     officeContacts?: Record<string, LocationOfficeContact[]>;
-    turnstileSiteKey?: string;
+    hcaptchaSiteKey?: string;
     attributionLinks: Snippet;
+    attributionDismissed: boolean;
+    onDismissAttribution: () => void;
     selectedBuilding: CampusBuilding | null;
     highlightedLocationId: string | null;
     onClearSelection: () => void;
@@ -46,8 +49,10 @@
     hasInteractiveBuildings = true,
     relationships,
     officeContacts = {},
-    turnstileSiteKey = '',
+    hcaptchaSiteKey = '',
     attributionLinks,
+    attributionDismissed,
+    onDismissAttribution,
     selectedBuilding,
     highlightedLocationId,
     onClearSelection,
@@ -55,7 +60,6 @@
     containerEl,
   }: Props = $props();
 
-  let attributionDismissed = $state(false);
   let collegeOpen = $state(false);
   let collegeName = $state('');
   let collegeTrigger = $state<HTMLButtonElement>();
@@ -268,10 +272,12 @@
   <div
     role="group"
     aria-label="Map attribution"
-    class="pointer-events-auto absolute bottom-29 left-3 z-10 flex w-fit max-w-[calc(100%-4.75rem)] items-center gap-1 rounded-xl border border-border-subtle bg-surface-card py-0.5 pr-1 pl-2 text-xs text-ink-primary shadow-md lg:hidden"
+    class="pointer-events-auto absolute inset-x-3 z-10 flex items-center justify-between gap-1 rounded-xl border border-border-subtle bg-surface-card px-2 text-xs text-ink-primary shadow-md lg:hidden"
+    style:bottom={`calc(${COLLAPSED_HEIGHT_PX}px + 0.5rem)`}
+    style:height={`${ATTRIBUTION_HEIGHT_PX}px`}
     out:fly={{ y: 4, duration: reducedMotion ? 0 : 200 }}
   >
-    <div class="flex min-w-0 flex-wrap items-center gap-x-2">
+    <div class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-x-2">
       {@render attributionLinks()}
     </div>
     <button
@@ -279,7 +285,7 @@
       aria-label="Hide map attribution"
       class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-secondary hover:bg-border-subtle focus-visible:outline-2 focus-visible:outline-brand-crimson"
       onclick={() => {
-        attributionDismissed = true;
+        onDismissAttribution();
         sheetHandle?.focus();
       }}
     >
@@ -594,7 +600,7 @@
     <ContributionDialog
       bind:open={contributionOpen}
       context={{ type: 'map', slug: contributionContext.slug, title: contributionContext.title, entityId: contributionContext.entityId }}
-      siteKey={turnstileSiteKey}
+      siteKey={hcaptchaSiteKey}
       returnFocus={contributionTrigger}
     />
   {/key}

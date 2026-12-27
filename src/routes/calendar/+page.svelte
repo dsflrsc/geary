@@ -21,5 +21,5 @@
   meta={data.calendar.meta}
   events={data.calendar.events}
   relationships={data.relationships}
-  turnstileSiteKey={data.turnstileSiteKey}
+  hcaptchaSiteKey={data.hcaptchaSiteKey}
 />

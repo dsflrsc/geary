@@ -4,30 +4,26 @@ Planned and shipped work for Geary. Unshipped items are ideas whose scope, order
 
 ## Remaining
 
-### Academic Calendar workspace
-
-- [x] Phase 1 — Use the viewport below Geary navigation, replace the permanent details panels, and verify the shared grid, toolbar, and navigation.
-- [x] Phase 2 — Add synchronized sidebar navigation, contextual popovers, expandable search, and event lanes that respond to available height.
-- [x] Phase 3 — Add mobile swipe navigation and month, filter, date, and event sheets with accessible dismissal and focus.
-- [x] Phase 4 — Add Schedule, check resource links, run repository and browser verification, and capture responsive screenshots.
-
-Local verification covered four-, five-, and six-week months, overlapping and cross-month events, touch and keyboard navigation, both themes, and viewports from 320px to 1920px. The Vercel and Cloudflare builds passed with 135 unit tests and 30 browser checks passing. The two Ask Geary checks were skipped because the feature is disabled.
-
 ### Interactive article components
 
 Explore embedding approved interactive components, such as checklists or calculators, within Markdown articles. Define an authoring format that works with the Milkdown editor, renders accessible components in Geary’s style, and preserves article security. Consider how existing stored article HTML would be updated to support the format.
 
-### Cloudflare edge configuration (requires `bulsu.tools` zone access)
+### Edge protection & scaling follow-ups
 
-- **WAF Rate Limiting rules (`ENG-SEC-001`):** Add edge rate limiting in the Cloudflare dashboard so floods are blocked before Workers or Turso execute:
-  - `POST /api/ask`: `20 req / 1 min` per IP → `429`
-  - `GET /api/v1/*`: `120 req / 1 min` per IP → `429`
-  - `POST /contribute`: conservative per-IP submission cap alongside Turnstile
-- **Cache Rule for `/api/v1/*`:** Set *Eligible for cache* with *Use cache-control header if present* (`s-maxage=3600`, `stale-while-revalidate=86400`) on `geary.bulsu.tools/api/v1/*` so cache hits serve from Cloudflare's CDN POPs globally alongside the Worker Cache API (`caches.default`).
+- **Additional edge rate limiting (`ENG-SEC-001`):** Vercel Hobby includes 1 custom edge rate-limiting rule (assigned to `POST /api/ask`: `20 req / 60s` per IP → `429`). If Vercel Pro is adopted later, add edge rules for `POST /contribute` and `/admin/auth/callback` alongside the in-process sliding-window limiter (`src/lib/server/rate-limit.ts`) and hCaptcha.
+- **Custom domain DNS cutover (`geary.bulsu.tools`):** Point `CNAME geary` → `cname.vercel-dns.com` (DNS-only) once `bulsu.tools` zone access is coordinated.
 - **Precomputed directory catalog cache (optional at >2,000 records):** `GET /api/v1/directories` already uses a grouped count query instead of full record hydration; revisit only if `directory_records` grows dramatically.
 
 
 ## Shipped
+
+### Academic Calendar workspace (shipped)
+
+Full-viewport calendar workspace with synchronized sidebar navigation, contextual popovers, expandable search, height-responsive event lanes, mobile swipe & sheet controls, Schedule view, and resource link integration.
+
+### Vercel SSR, hCaptcha & ISO/IEC 25010:2023 compliance baseline (shipped)
+
+Migrated primary hosting to Vercel (`sin1`, `@sveltejs/adapter-vercel`) with edge SWR caching (`s-maxage=60, stale-while-revalidate=300`), replaced Turnstile with server-verified hCaptcha (`src/lib/server/hcaptcha.ts`), published `/llms.txt`, and established the 40-subcharacteristic ISO/IEC 25010:2023 compliance matrix (`docs/ISO_25010_2023_COMPLIANCE.md`) with automated Safety, Compatibility, Capacity, and Self-descriptiveness guardrails (`tests/unit/iso-25010-2023.test.ts`).
 
 
 ### Geary API (shipped)

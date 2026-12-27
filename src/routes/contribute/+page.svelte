@@ -97,7 +97,7 @@
           </label>
         </div>
         {#key verificationAttempt}
-          <ContributionVerification siteKey={data.turnstileSiteKey} bind:token />
+          <ContributionVerification siteKey={data.hcaptchaSiteKey} bind:token />
         {/key}
         <label class="flex items-start gap-2 text-sm text-ink-secondary">
           <input type="checkbox" name="privacyAccepted" value="yes" bind:checked={privacyAccepted} required class="mt-0.5 h-4 w-4 shrink-0 accent-brand-crimson" />

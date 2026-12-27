@@ -18,7 +18,7 @@
   interface Props {
     title: string;
     guideSlug: string;
-    turnstileSiteKey: string;
+    hcaptchaSiteKey: string;
     formattedDate: string;
     formattedVerifiedDate?: string | null;
     freshness?: FreshnessInfo;
@@ -34,7 +34,7 @@
   const {
     title,
     guideSlug,
-    turnstileSiteKey,
+    hcaptchaSiteKey,
     formattedDate,
     formattedVerifiedDate = null,
     freshness,
@@ -264,7 +264,7 @@
 <ContributionDialog
   bind:open={contributionOpen}
   context={{ type: 'guide', slug: guideSlug, title }}
-  siteKey={turnstileSiteKey}
+  siteKey={hcaptchaSiteKey}
   returnFocus={contributionTrigger}
 />
 {/key}

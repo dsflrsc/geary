@@ -33,12 +33,12 @@ Operational procedures for production Cloudflare Workers (`geary.bulsu.tools`) a
 
 ## 4. Edge Rate Limiting (`ENG-SEC-001`)
 
-The in-memory limiter in `src/lib/server/rate-limit.ts` is **per-isolate only** (defense-in-depth for local dev and single-isolate bursts). Configure Cloudflare WAF Rate Limiting rules at the zone level for edge enforcement (avoiding extra KV/Durable Object costs):
+The in-memory limiter in `src/lib/server/rate-limit.ts` is **per-isolate only** (defense-in-depth for local dev and single-isolate bursts). Configure Vercel Firewall Rate Limiting rules for edge enforcement:
 
 - `POST /api/ask`: e.g. 20 requests / 1 minute per IP (return HTTP `429`), tuned so shared campus NAT networks are not blocked.
-- `POST /contribute`: e.g. 10 requests / 5 minutes per IP (paired with server-side Turnstile verification).
+- `POST /contribute`: e.g. 10 requests / 5 minutes per IP (paired with server-side hCaptcha verification).
 
-*Blocked externally: maintainer reported access to the `bulsu.tools` Cloudflare zone is currently unavailable. Existing per-isolate in-memory limiting remains active until zone access is granted.*
+*Vercel Hobby includes one custom edge rate-limiting rule (assigned to `POST /api/ask`); remaining routes rely on the per-isolate sliding-window limiter (`src/lib/server/rate-limit.ts`) plus hCaptcha on `/contribute`.*
 
 ## 5. Observability & Alerts (`ENG-OBS-002`)
 

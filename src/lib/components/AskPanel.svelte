@@ -536,6 +536,9 @@
         {/if}
       </button>
     </form>
+    <p class="border-t border-border-subtle bg-surface-card px-4 py-1.5 text-center text-[11px] text-ink-secondary">
+      AI answers use Geary guides. Verify official fees, dates, and forms with BulSU offices.
+    </p>
   </Popover.ContentStatic>
 
 <div class="pointer-events-none sticky bottom-6 z-40 h-0 self-stretch">

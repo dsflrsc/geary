@@ -1,4 +1,4 @@
-import { getTurnstileKeys } from '#lib/server/turnstile';
+import { getHCaptchaKeys } from '#lib/server/hcaptcha';
 import { error, redirect } from '@sveltejs/kit';
 import { resolveInlineGuideCards } from '#lib/server/guide-card-resolution';
 import type { PageServerLoad } from './$types';
@@ -90,7 +90,7 @@ export const load: PageServerLoad = async ({ params, url, platform }) => {
     related,
     freshness,
     guideSlug: article.slug,
-    turnstileSiteKey: getTurnstileKeys(platform?.env).siteKey,
+    hcaptchaSiteKey: getHCaptchaKeys(platform?.env).siteKey,
     activeCategory: categoryMeta.slug,
     title: article.data.title,
     preview: article.preview,

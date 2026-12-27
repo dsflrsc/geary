@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { createClient } from '@libsql/client';
 
-test('contribution form submits through the real Turnstile test widget', async ({ page }) => {
-  test.skip(process.env.CONTRIBUTION_TURNSTILE_E2E !== '1', 'Requires Cloudflare Turnstile test keys and network access.');
+test('contribution form submits through the real hCaptcha test widget', async ({ page }) => {
+  test.skip(process.env.CONTRIBUTION_HCAPTCHA_E2E !== '1', 'Requires hCaptcha test keys and network access.');
   const url = process.env.TURSO_DATABASE_URL ?? '';
-  if (!url.startsWith('file:')) throw new Error('Turnstile E2E tests require an isolated local database.');
+  if (!url.startsWith('file:')) throw new Error('hCaptcha E2E tests require an isolated local database.');
   const db = createClient({ url });
-  const message = `Turnstile E2E ${crypto.randomUUID()}`;
+  const message = `hCaptcha E2E ${crypto.randomUUID()}`;
   try {
     await page.goto('/contribute');
     await page.getByLabel('Contribution type').selectOption('topic');

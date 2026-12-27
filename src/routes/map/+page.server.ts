@@ -3,7 +3,7 @@ import {
   loadPublicRelationshipsByPrefix,
   type LocationOfficeContact,
 } from '#lib/server/directories/public-relations';
-import { getTurnstileKeys } from '#lib/server/turnstile';
+import { getHCaptchaKeys } from '#lib/server/hcaptcha';
 import type { PageServerLoad } from './$types';
 import { getDb } from '#lib/server/db';
 import { logServerError } from '#lib/server/log';
@@ -62,5 +62,5 @@ export const load: PageServerLoad = async ({ platform, url }) => {
     });
   }
   const resolvedCampusId = explicitCampus || buildingCampus || 'main';
-  return { resolvedCampusId, relationships, officeContacts, turnstileSiteKey: getTurnstileKeys(platform?.env).siteKey };
+  return { resolvedCampusId, relationships, officeContacts, hcaptchaSiteKey: getHCaptchaKeys(platform?.env).siteKey };
 };

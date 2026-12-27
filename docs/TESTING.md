@@ -7,10 +7,10 @@
 | Attribute | Details |
 | :--- | :--- |
 | Document title | Verification and testing specification (TESTING.md): Geary - Unofficial BulSU Student Information Portal |
-| Version | `2.0 (SvelteKit SSR Baseline)` |
-| Date | `2026-11-24` |
-| Standard reference | ISO/IEC 25010:2011/2023 (*Systems and software Quality Requirements and Evaluation [SQuaRE]*) and ISO/IEC/IEEE 29148:2018 Clauses 6.6 and 9.6.4 (*Verification, Validation and Traceability*) |
-| Related guides | [ARCHITECTURE.md](./ARCHITECTURE.md), [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) |
+| Version | `2.1 (ISO/IEC 25010:2023 & Vercel SSR Baseline)` |
+| Date | `2026-12-28` |
+| Standard reference | ISO/IEC 25010:2023 (*Systems and software Quality Requirements and Evaluation [SQuaRE] — Product quality model*) and ISO/IEC/IEEE 29148:2018 Clauses 6.6 and 9.6.4 (*Verification, Validation and Traceability*) |
+| Related guides | [ISO_25010_2023_COMPLIANCE.md](./ISO_25010_2023_COMPLIANCE.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md), [SECURITY.md](./SECURITY.md) |
 | Status | Approved Verification Baseline |
 
 ### 1.2 Verification layers
@@ -22,24 +22,40 @@ Geary runs on SvelteKit (Svelte 5 runes) with Tailwind CSS and `@sveltejs/adapte
 | Layer 1: Typecheck, schema, and SSR build integrity | `svelte-check`, `vite build`, Zod | Enforces TypeScript and Svelte 5 safety, Markdown frontmatter schema rules (`src/lib/content-schema.ts`), SSR route compilation, and Vercel adapter output. |
 | Layer 2: Unit tests | `Bun Test` (`bun test`) | Tests pure TypeScript logic and server guards: Markdown parsing and Zod validation, search query normalization, weighted scoring, literal special-character handling, pure `buildSearchIndex()` payload contract (`< 100 KB`), campus-map search/viewport math, SVG map editor geometry/transforms (`map-editor.test.ts`), academic calendar filtering, JSON-LD builders, admin dashboard helpers (`admin.test.ts`), and auth/RBAC/CSRF security invariants (`security.test.ts`). |
 | Layer 3: Browser E2E smoke and responsive layout | `Playwright` | Checks real-browser behavior against `vite preview`: `<SearchBar />` hydration and shortcuts, zero-match and offline fallbacks, desktop vs. mobile TOC, `375px` overflow, HTTP `404` recovery (`+error.svelte`), SEO metadata, `/calendar` and `/map` interaction, and dark mode persistence. |
-| Layer 4: Accessibility and security | `@axe-core/playwright`, `Playwright` (`security.spec.ts`), `gitleaks`, `bun audit` | Checks WCAG 2.1 Level AA contrast and landmarks in light and dark themes, XSS escaping in search inputs, `/admin` auth/RBAC/CSRF/open-redirect protections, secret scanning, and dependency hygiene. |
+| Layer 4: Accessibility and security | `@axe-core/playwright`, `Playwright` (`security.spec.ts`), `gitleaks`, `bun audit` | Checks WCAG 2.2 Level AA contrast and landmarks in light and dark themes, XSS escaping in search inputs, `/admin` auth/RBAC/CSRF/open-redirect protections, secret scanning, and dependency hygiene. |
 
-## 2. ISO/IEC 25010 quality model mapping
+## 2. ISO/IEC 25010:2023 quality model mapping
 
-| ISO/IEC 25010 characteristic | Sub-characteristics | Application to Geary | Verification layer and test IDs |
+For the full **9-characteristic × 40-subcharacteristic** compliance and traceability matrix (including Annex C measurement layers and Annex D stakeholder perspectives), see [ISO_25010_2023_COMPLIANCE.md](./ISO_25010_2023_COMPLIANCE.md).
+
+| ISO/IEC 25010:2023 characteristic | Sub-characteristics verified | Application to Geary | Verification layer and test IDs |
 | :--- | :--- | :--- | :--- |
-| Functional Suitability | Functional Completeness, Functional Correctness | Validated Markdown ingestion, 7-category grouping, weighted search ranking, conditional TOC, academic calendar, campus map, SEO metadata, and HTTP `404` recovery. | Layer 1 (`TC-BLD-02`, `TC-BLD-03`), Layer 2 (`TC-UNIT-01`, `TC-UNIT-04` to `TC-UNIT-07`, `TC-UNIT-09`), Layer 3 (`TC-E2E-01`, `TC-E2E-03`, `TC-E2E-05` to `TC-E2E-07`, `TC-E2E-09`) |
-| Performance Efficiency | Time Behaviour, Resource Utilization | Edge-cached SSR responses (`s-maxage` + `stale-while-revalidate`), lean Svelte 5 client runtime, `< 100 KB` `/search-index.json` payload, and `< 16 ms` synchronous client filtering. | Layer 1 (`TC-BLD-03`), Layer 2 (`TC-UNIT-01`, `TC-UNIT-05`) |
-| Usability / Interaction Capability | Appropriateness Recognizability, Operability, Accessibility | Low-cognitive-load layout, `~65ch` prose, keyboard-only search (`/` and `Ctrl+K`), WCAG 2.1 AA contrast in light and dark themes, and zero `375px` horizontal scroll. | Layer 3 (`TC-E2E-01`, `TC-E2E-03`, `TC-E2E-04`, `TC-E2E-08`), Layer 4 (`TC-A11Y-01` to `TC-A11Y-03`) |
-| Reliability | Fault Tolerance, Availability | Non-crashing UI when search returns 0 matches or `/search-index.json` fails over mobile data; zero broken internal links. | Layer 1 (`TC-BLD-04`), Layer 3 (`TC-E2E-02`, `TC-E2E-05`) |
-| Security | Integrity (XSS Resistance) | Svelte template escaping prevents DOM XSS from search inputs; zero unresolved high or critical runtime dependency flaws. | Layer 2 (`TC-UNIT-02`), Layer 4 (`TC-SEC-01`, `TC-SEC-02`) |
-| Maintainability and Portability | Analysability, Modularity, Adaptability | Single-source `categories.ts` enum enforced across Zod, UI, and search; adapter isolated to `vite.config.ts`. | Layer 1 (`TC-BLD-01`, `TC-BLD-02`, `TC-BLD-03`) |
+| Functional Suitability | Functional Completeness, Functional Correctness, Functional Appropriateness | Validated Markdown ingestion, category grouping, weighted search ranking, conditional TOC, documents, directories, academic calendar, campus maps, SEO metadata, `/api/v1/*`, `/llms.txt`, and HTTP `404` recovery. | Layer 1 (`TC-BLD-02`, `TC-BLD-03`), Layer 2 (`TC-UNIT-01`, `TC-UNIT-04` to `TC-UNIT-09`, `TC-UNIT-11`), Layer 3 (`TC-E2E-01`, `TC-E2E-03`, `TC-E2E-05` to `TC-E2E-07`, `TC-E2E-09`) |
+| Performance Efficiency | Time Behaviour, Resource Utilization, Capacity | Edge-cached SSR responses (`s-maxage=60, stale-while-revalidate=300` on Vercel `sin1`), lean Svelte 5 client runtime, `< 300 KB` `/search-index.json` and `< 600 KB` `/ask-index.json` budgets, `< 16 ms` client filtering, and bounded API query/rate limits. | Layer 1 (`TC-BLD-03`), Layer 2 (`TC-UNIT-01`, `TC-UNIT-05`, `TC-ISO-01`) |
+| Compatibility | Co-existence, Interoperability | Nonce-based CSP isolating hCaptcha/Umami without `unsafe-eval` or wildcards; CORS-enabled `/api/v1/*`, RFC 9457 errors, JSON-LD, `/llms.txt`, and MCP admin integration. | Layer 2 (`TC-ISO-01`, `api.test.ts`, `llms-txt.test.ts`, `mcp.test.ts`), Layer 4 (`security.spec.ts`) |
+| Interaction Capability | Appropriateness Recognizability, Learnability, Operability, User Error Protection, User Engagement, Inclusivity, User Assistance, Self-descriptiveness | Low-cognitive-load layout, `~65ch` prose, keyboard-only search (`/` and `Ctrl+K`), WCAG 2.2 AA contrast in light/dark themes, zero `375px` horizontal scroll, confirmation dialogs, and RFC 9457 error messages. | Layer 2 (`TC-ISO-01`, `contributions.test.ts`), Layer 3 (`TC-E2E-01`, `TC-E2E-03`, `TC-E2E-04`, `TC-E2E-08`), Layer 4 (`TC-A11Y-01` to `TC-A11Y-03`) |
+| Reliability | Faultlessness, Availability, Fault Tolerance, Recoverability | Non-crashing UI when search returns 0 matches or `/search-index.json` fails over mobile data; isolated optional dependencies; clean `503` degradation; idempotent ACRE rebuild and Drizzle migrations. | Layer 1 (`TC-BLD-04`), Layer 2 (`TC-UNIT-11`, `reliability.test.ts`), Layer 3 (`TC-E2E-02`, `TC-E2E-05`, `TC-E2E-09`) |
+| Security | Confidentiality, Integrity, Non-repudiation, Accountability, Authenticity, Resistance | Svelte/Markdown XSS escaping, HMAC-SHA256 sessions, RBAC, `admin_audit_logs`, `no-store` private routes, server-verified hCaptcha (fail-closed), Vercel Firewall + per-isolate rate limiting, Gitleaks, CodeQL, and `bun audit`. | Layer 2 (`TC-UNIT-02`, `TC-ISO-01`, `security.test.ts`, `contributions.test.ts`), Layer 4 (`TC-SEC-01`, `TC-SEC-02`, `security.spec.ts`) |
+| Maintainability | Modularity, Reusability, Analysability, Modifiability, Testability | Single-source `categories.ts` and canonical `directory_entities` layer, structured `logServerError` logging, `drizzle-kit check`, isolated adapters, and 30 deterministic unit suites. | Layer 1 (`TC-BLD-01`, `TC-BLD-02`, `TC-BLD-03`), Layer 2 (`runtime-guardrails.test.ts`, `directory-canonical.test.ts`) |
+| Flexibility | Adaptability, Scalability, Installability, Replaceability | Isolated `@sveltejs/adapter-vercel`, hCaptcha, Workers AI, and Turso/libSQL boundaries; stateless edge SSR with SWR + `ETag`/`304`; Docker Compose and bare-metal local setup. | Layer 1 (`TC-BLD-03`), Layer 2 (`TC-ISO-01`, `db-client.test.ts`) |
+| Safety | Operational Constraint, Risk Identification, Fail Safe, Hazard Warning, Safe Integration | Bounded input/query caps, local-only dev DB guard, `--confirm-overwrite-prod` sync guard, fail-closed hCaptcha, freshness staleness warnings, unofficial BulSU disclaimers, AI verification caveat, and OSM attribution. | Layer 2 (`TC-ISO-01`, `freshness.test.ts`, `contributions.test.ts`), Layer 3 (`map-attribution.spec.ts`) |
 
 ## 3. Test suites and test case specifications (`TC-*`)
 
 #### Contribution form and review
 
-- Verify anonymous and identified submissions, server validation, Turnstile success and failure, and retained input after a failed attempt.
+- Verify anonymous and identified submissions, server validation, hCaptcha success and failure, and retained input after a failed attempt (`tests/unit/contributions.test.ts`, `tests/e2e/contribution-hcaptcha.spec.ts`).
+
+#### `TC-ISO-01`: ISO/IEC 25010:2023 Safety, Compatibility, Capacity & Self-descriptiveness guardrails
+- ISO/IEC 25010:2023 characteristics: Safety (*Operational Constraint, Risk Identification, Fail Safe, Hazard Warning*), Compatibility (*Co-existence*), Interaction Capability (*Self-descriptiveness*), Performance Efficiency (*Capacity*), Flexibility (*Scalability*)
+- Inputs: `tests/unit/iso-25010-2023.test.ts`
+- Procedure:
+  1. Verify `scripts/sync-dev-to-prod.ts` aborts with exit code 1 when run without `--confirm-overwrite-prod`, and `isLocalDatabaseUrl()` rejects remote production DB URLs.
+  2. Verify `verifyHCaptcha()` fails closed on empty/oversized/errored inputs and `/api/ask` returns `no-store` safe status on invalid input or disabled state.
+  3. Verify unofficial status, staleness (`FreshnessNotice.svelte`), `/llms.txt` office verification warning, and `AskPanel.svelte` AI verification caveat and uncited-answer guard remain intact.
+  4. Verify `vite.config.ts` CSP directives isolate hCaptcha and Umami without `unsafe-eval` or wildcard script/frame origins.
+  5. Verify `/api/v1/*` error responses return RFC 9457 problem JSON with `cache-control: no-store`, `retry-after` on `429`/`503`, and zero SQL/filesystem leakage, and enforce `MAX_API_QUERY_LENGTH` and public API rate limits.
+- Pass criteria: All safety, CSP co-existence, structured error, and capacity assertions pass deterministically.
 - Verify administrators and editors can review and change statuses, only administrators can delete, counts update, and private data is neither publicly cached nor included in audit summaries.
 - Test the form and dashboard for keyboard, mobile, and accessible error handling. Use Cloudflare test keys or a mocked verification response; never bypass verification in production.
 
@@ -117,7 +133,7 @@ Geary runs on SvelteKit (Svelte 5 runes) with Tailwind CSS and `@sveltejs/adapte
 - Pass criteria: 100% of serialized entries satisfy the `SearchIndexItem` Zod schema, match the repository article count, and remain `< 100 KB` (no pre-built build-output file dependency).
 
 #### `TC-UNIT-06`: Campus map search and viewport math
-- ISO 25010 characteristic: Functional Suitability (*Functional Correctness*) and Usability (*Operability*)
+- ISO/IEC 25010:2023 characteristic: Functional Suitability (*Functional Correctness*) and Interaction Capability (*Operability*)
 - Linked requirements: `REQ-MAP-01` to `REQ-MAP-04`, `SRS-FUNC-MAP-01`, `SRS-FUNC-MAP-02`
 - Inputs: Pure campus-map search and viewport helpers with representative building and location data.
 - Procedure: Run `tests/unit/map-search.test.ts` to verify location-first matching, parent-building labels, literal query safety, and bounded pan, zoom, and reset viewBox calculations.
@@ -148,7 +164,7 @@ Geary runs on SvelteKit (Svelte 5 runes) with Tailwind CSS and `@sveltejs/adapte
 - Pass criteria: Retrieval is deterministic, citation indices always map to real sources, `NOT_COVERED` never yields answer segments, and malformed markers degrade safely.
 
 #### `TC-UNIT-11`: ACRE reference detection, indexing, and Related Resources
-- ISO 25010 characteristic: Functional Suitability (*Functional Correctness*) and Reliability (*Maturity*)
+- ISO/IEC 25010:2023 characteristic: Functional Suitability (*Functional Correctness*) and Reliability (*Faultlessness*)
 - Inputs: `tests/unit/acre.test.ts` with a migrated and seeded SQLite database.
 - Procedure:
   1. Extract Markdown, HTML, and card hrefs without matching plain-text titles.
@@ -167,7 +183,7 @@ The wizard and its test were removed.
 ### 3.3 Layer 3: Browser E2E smoke and responsive layout suite (`Playwright`)
 
 #### `TC-E2E-01`: `<SearchBar />` Svelte 5 hydration and keyboard flow
-- ISO 25010 characteristic: Usability (*Operability*) and Functional Suitability
+- ISO/IEC 25010:2023 characteristic: Interaction Capability (*Operability*) and Functional Suitability
 - Linked requirements: `REQ-SRCH-02` to `REQ-SRCH-04`, `AC-SRCH-02` to `AC-SRCH-04`, `SRS-FUNC-SRCH-02` to `SRS-FUNC-SRCH-04`, `UJ-01`, `UC-01`, `AF-01A`, `AF-01B`
 - Inputs: Built site served locally via `vite preview`.
 - Procedure:
@@ -188,7 +204,7 @@ The wizard and its test were removed.
   - Fetch failure logs zero uncaught exceptions and renders fallback links to all 7 categories.
 
 #### `TC-E2E-03`: Responsive table of contents behavior
-- ISO 25010 characteristic: Usability (*Operability, Appropriateness Recognizability*)
+- ISO/IEC 25010:2023 characteristic: Interaction Capability (*Operability, Appropriateness Recognizability*)
 - Linked requirements: `REQ-ART-04`, `AC-ART-04`, `SRS-FUNC-RND-05`, `UJ-03`, `AF-03A`, `EF-03A`, `ERR-05`
 - Inputs: Sample article with `>= 2` `h2`/`h3` headings.
 - Procedure:
@@ -197,14 +213,14 @@ The wizard and its test were removed.
 - Pass criteria: TOC switches at the `1024px` breakpoint, clicking a TOC link updates the URL hash to `#heading-slug`, and articles with `< 2` headings render no TOC container.
 
 #### `TC-E2E-04`: Cross-viewport horizontal overflow gate
-- ISO 25010 characteristic: Usability (*Operability*)
+- ISO/IEC 25010:2023 characteristic: Interaction Capability (*Operability*)
 - Linked requirements: `REQ-UI-02`, `SRS-FUNC-UI-04`, `SRS-NFR-USAB-04`, `EF-03C`, `ERR-07`
 - Inputs: Routes `/`, `/guides`, `/guides?category=<slug>`, `/guides/<slug>` (including a Markdown table), `/calendar`, `/map`, and an unknown route (HTTP `404`).
 - Procedure: Evaluate `document.documentElement.scrollWidth <= window.innerWidth` in Playwright at `375x812` (mobile), `768x1024` (tablet), and `1280x800` (desktop).
 - Pass criteria: `scrollWidth <= innerWidth` is `true` for every tested route and viewport.
 
 #### `TC-E2E-05`: Custom `404` error page recovery
-- ISO 25010 characteristic: Reliability (*Fault Tolerance*) and Usability
+- ISO/IEC 25010:2023 characteristic: Reliability (*Fault Tolerance*) and Interaction Capability (*User Assistance*)
 - Linked requirements: `REQ-UI-05`, `AC-UI-05`, `SRS-FUNC-RND-06`, `UC-04`, `ERR-08`
 - Inputs: Preview server (`vite preview`).
 - Procedure: Navigate to `/this-route-does-not-exist` and inspect the HTTP status and rendered UI.
@@ -231,15 +247,15 @@ The wizard and its test were removed.
 
 See [SECURITY.md](./SECURITY.md) for Geary's OWASP ASVS 5.0 Level 1 control mapping and STRIDE threat model.
 
-#### `TC-A11Y-01`: Automated WCAG 2.1 Level AA scan (`@axe-core/playwright`)
-- ISO 25010 characteristic: Usability (*Accessibility*)
+#### `TC-A11Y-01`: Automated WCAG 2.2 Level AA scan (`@axe-core/playwright`)
+- ISO/IEC 25010:2023 characteristic: Interaction Capability (*Inclusivity*)
 - Linked requirements: `REQ-UI-01`, `SRS-NFR-USAB-01`, `SRS-NFR-USAB-03`
 - Inputs: Pages `/`, `/guides?category=<slug>`, `/guides/<slug>`, `/calendar`, `/map`, and HTTP `404`.
 - Procedure: Run `new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()` on each representative page template, including the open `<SearchBar />` dropdown state.
-- Pass criteria: `violations.length === 0`, confirming WCAG 2.1 Level AA contrast across all [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) tokens.
+- Pass criteria: `violations.length === 0`, confirming WCAG 2.2 Level AA baseline contrast across all [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) tokens.
 
 #### `TC-A11Y-02`: Semantic landmarks, single `<h1>`, and keyboard focus visibility
-- ISO 25010 characteristic: Usability (*Accessibility, Operability*)
+- ISO/IEC 25010:2023 characteristic: Interaction Capability (*Inclusivity, Operability*)
 - Linked requirements: `SRS-NFR-USAB-02`, `SRS-NFR-USAB-03`
 - Inputs: Rendered DOM of `/`, `/guides?category=<slug>`, and `/guides/<slug>`.
 - Procedure: Assert landmark presence (`header`, `nav`, `main`, `footer`, plus `article` on article pages), count `<h1>` elements (`=== 1`), and verify `Tab` navigation moves through interactive controls in order.
@@ -268,7 +284,8 @@ Automated verification gates for `BL-22` (`RTM-22`), executed in `tests/e2e/smok
 - Procedure: Select Light, Dark, and System default on representative routes, reload the page, and emulate both light and dark system schemes while System default is active. Confirm the chosen preference persists and applies before the first visible paint.
 - Pass criteria: The keyboard-operable menu exposes Light, Dark, and System default with sun, moon, and monitor semantics; the chosen preference persists; System default follows the emulated scheme; and neither theme flashes the opposite canvas on initial load.
 
-#### `TC-A11Y-03`: Dark mode WCAG 2.1 AA audit
+#### `TC-A11Y-03`: Dark mode WCAG 2.2 AA audit
+- ISO/IEC 25010:2023 characteristic: Interaction Capability (*Inclusivity, User Engagement*)
 - Linked requirements: `RTM-22`, [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) §2.2
 - Procedure: Run Axe against representative Home, Category, Article, Map, and `404` pages with the dark theme active.
 - Pass criteria: `violations.length === 0` across contrast, landmark, focus, and control-name checks.
@@ -276,7 +293,7 @@ Automated verification gates for `BL-22` (`RTM-22`), executed in `tests/e2e/smok
 ### 3.6 Ask Geary floating widget verification
 
 #### `TC-E2E-09`: Ask Geary widget retrieval, cited answer & fallbacks
-- ISO 25010 characteristic: Functional Suitability and Usability (*Operability*)
+- ISO/IEC 25010:2023 characteristic: Functional Suitability, Interaction Capability (*Operability, User Assistance*), and Safety (*Hazard Warning*)
 - Linked requirements: `REQ-ASK-02` to `REQ-ASK-05`, `AC-ASK-02` to `AC-ASK-05`, `SRS-FUNC-ASK-02` to `SRS-FUNC-ASK-05`, `SRS-NFR-REL-03`, `SRS-NFR-SEC-03`, `UJ-07`, `UC-07`, `EF-07A` to `EF-07D`, `ERR-10` to `ERR-12`
 - Inputs: Built site served via `vite preview`; `/api/ask` intercepted with `page.route()` since Workers AI bindings do not run under local preview.
 - Procedure:
@@ -292,8 +309,8 @@ Automated verification gates for `BL-22` (`RTM-22`), executed in `tests/e2e/smok
 Tests run in five stages:
 
 ```text
-[1. Lint & Typecheck] -> [2. Schema & Unit tests] -> [3. Dual SSR builds] -> [4. E2E & Axe] -> [5. Security suite]
-  lint / check            drizzle-kit / bun test      build / build:cloudflare   smoke.spec.ts    gitleaks / security.spec.ts
+[1. Lint & Typecheck] -> [2. Schema & Unit tests] -> [3. SSR build] -> [4. E2E & Axe] -> [5. Security suite]
+  lint / check            drizzle-kit / bun test      bun run build     smoke.spec.ts     gitleaks / security.spec.ts
 ```
 
 | Script command | Tool | Target verification | Where it runs |
@@ -301,9 +318,8 @@ Tests run in five stages:
 | `bun run lint` | `oxlint` | Static lint across `src`, `tests`, and `scripts` | CI (`.github/workflows/ci.yml`) and local PR prep |
 | `bun run check` | `svelte-check` | `TC-BLD-01` (TypeScript and Svelte diagnostics) | CI (`.github/workflows/ci.yml`) and local PR prep |
 | `bunx drizzle-kit check` | `drizzle-kit` | Drizzle schema/migration snapshot consistency | CI (`.github/workflows/ci.yml`) |
-| `bun test` (`bun run test:unit`) | `bun test` | `TC-BLD-02`, `TC-UNIT-01` to `TC-UNIT-09`, `TC-UNIT-11`, `TC-UNIT-12`, plus `admin.test.ts`, `map-editor.test.ts`, `security.test.ts` | CI (`.github/workflows/ci.yml`) and local PR prep |
+| `bun test` (`bun run test:unit`) | `bun test` | `TC-BLD-02`, `TC-UNIT-01` to `TC-UNIT-09`, `TC-UNIT-11`, `TC-ISO-01`, plus `admin.test.ts`, `map-editor.test.ts`, `security.test.ts`, `contributions.test.ts` | CI (`.github/workflows/ci.yml`) and local PR prep |
 | `bun run build` | `vite build` | `TC-BLD-03` (SvelteKit + `@sveltejs/adapter-vercel` SSR build) | CI (`.github/workflows/ci.yml`) and local PR prep |
-| `bun run build:cloudflare` | `vite build` | SvelteKit + `@sveltejs/adapter-cloudflare` SSR build (`DEPLOY_TARGET=cloudflare`) | CI (`.github/workflows/ci.yml`) |
 | `bun run test:e2e` | `playwright test` | `TC-BLD-03`, `TC-BLD-04`, `TC-E2E-01` to `TC-E2E-10`, `TC-A11Y-01` to `TC-A11Y-03`, `TC-SEC-01`, and `tests/e2e/security.spec.ts` | CI (`.github/workflows/ci.yml`) and local before merging UI/route/auth PRs |
 | `bun audit` | `bun audit` | `TC-SEC-02` (dependency vulnerability check) | Local before merging dependency changes or releases |
 
@@ -315,7 +331,7 @@ Following organization standards from `bulsutools/room-tba`, automated checks ru
 
 | Workflow file | Trigger events | Checks and responsibilities |
 | :--- | :--- | :--- |
-| `.github/workflows/ci.yml` | `pull_request`, `push: [main]` | Runs `verify` (`bun run lint`, `bun run check`, `bunx drizzle-kit check`, `db:push && db:seed`, `bun test tests/unit`, `bun run build`, `bun run build:cloudflare`), `e2e` (`tests/e2e/smoke.spec.ts`), and `security` (`gitleaks`, `tests/unit/security.test.ts`, `tests/e2e/security.spec.ts`). |
+| `.github/workflows/ci.yml` | `pull_request`, `push: [main]` | Runs `verify` (`bun run lint`, `bun run check`, `bunx drizzle-kit check`, `db:push && db:seed`, `bun test tests/unit`, `bun run build`), `e2e` (`tests/e2e/smoke.spec.ts`), and `security` (`gitleaks`, `tests/unit/security.test.ts`, `tests/e2e/security.spec.ts`). |
 | `.github/workflows/dependency-review.yml` | `pull_request` | Audits `bun.lock` via `bun audit --audit-level=high` (blocks high/critical CVEs). |
 | `.github/workflows/codeql.yml` | `pull_request`, `push: [main]`, weekly cron | Static application security testing (SAST) for `javascript-typescript`. |
 
