@@ -1,5 +1,5 @@
 import { contextualTarget } from '#lib/resource-links';
-import { getTurnstileKeys } from '#lib/server/turnstile';
+import { getHCaptchaKeys } from '#lib/server/hcaptcha';
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { formatArticleDate } from '#lib/articles';
@@ -96,7 +96,7 @@ export const load: PageServerLoad = async ({ params, url, platform }) => {
   ]);
 
   return {
-    turnstileSiteKey: getTurnstileKeys(platform?.env).siteKey,
+    hcaptchaSiteKey: getHCaptchaKeys(platform?.env).siteKey,
     siteOrigin: baseOrigin,
     documentUrl,
     doc: { ...doc, resources: doc.resources?.filter(({ href }) => !contextualTarget(href)) },

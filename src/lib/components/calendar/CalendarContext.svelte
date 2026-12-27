@@ -7,9 +7,9 @@
   import { formatCalendarDay, parseEventDateSpans } from '#lib/calendar';
   import CalendarOverlay from './CalendarOverlay.svelte';
 
-  let { relationships = {}, turnstileSiteKey, open = $bindable(false), mobile, anchor, returnFocus, date, events, event = $bindable(null), presidentialNote, onAdd, onEdit, onDelete }: {
+  let { relationships = {}, hcaptchaSiteKey, open = $bindable(false), mobile, anchor, returnFocus, date, events, event = $bindable(null), presidentialNote, onAdd, onEdit, onDelete }: {
     relationships?: Record<string, ResourceAction[]>;
-    turnstileSiteKey?: string;
+    hcaptchaSiteKey?: string;
     open?: boolean;
     mobile: boolean;
     anchor?: HTMLElement;
@@ -88,7 +88,7 @@
           <button type="button" class={actionClass + ' text-brand-crimson'} onclick={() => void handoff((trigger) => onDelete?.(selected, trigger))}>Delete event</button>
         {/if}
       </div>
-    {:else if turnstileSiteKey !== undefined}
+    {:else if hcaptchaSiteKey !== undefined}
       {@const selected = event}
       <div class="mt-3 flex flex-wrap gap-2 border-t border-border-subtle pt-3">
         <button type="button" class={actionClass + ' gap-1.5'} onclick={() => void openContribution(eventContext(selected))}>
@@ -122,7 +122,7 @@
         <button type="button" class={actionClass + ' bg-brand-crimson-solid text-white hover:bg-brand-crimson-solid hover:opacity-90'} onclick={() => void handoff((trigger) => onAdd?.(date, trigger))}>Add event</button>
       </div>
     {/if}
-    {#if !onEdit && !onDelete && turnstileSiteKey !== undefined}
+    {#if !onEdit && !onDelete && hcaptchaSiteKey !== undefined}
       <div class="mt-3 flex flex-wrap gap-2 border-t border-border-subtle pt-3">
         <button type="button" class={actionClass + ' gap-1.5'} onclick={() => void openContribution({ slug: date ? 'day:' + date : 'dates-to-be-announced', title })}>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /><path d="M12 7v6M9 10h6" /></svg>
@@ -133,12 +133,12 @@
   {/if}
 </CalendarOverlay>
 
-{#if contributionContext && turnstileSiteKey !== undefined}
+{#if contributionContext && hcaptchaSiteKey !== undefined}
   {#key contributionContext.slug}
     <ContributionDialog
       bind:open={contributionOpen}
       context={{ type: 'calendar', ...contributionContext }}
-      siteKey={turnstileSiteKey}
+      siteKey={hcaptchaSiteKey}
       returnFocus={contributionTrigger}
     />
   {/key}

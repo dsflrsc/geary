@@ -1,6 +1,6 @@
 import { ACADEMIC_CALENDAR_DIRECTORY_SLUGS, academicCalendarDirectoryRedirect, CAMPUS_MAP_DIRECTORY_SLUGS, campusMapDirectoryRedirect, renamedDirectorySearch, renamedDirectorySlug, universityDocumentsRedirect } from '#lib/directory-collections';
 import { loadPublicRelationshipsForEntities } from '#lib/server/directories/public-relations';
-import { getTurnstileKeys } from '#lib/server/turnstile';
+import { getHCaptchaKeys } from '#lib/server/hcaptcha';
 import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { renderDirectoryNotes } from '#lib/server/markdown';
@@ -55,7 +55,7 @@ export const load: PageServerLoad = async ({ params, url, platform }) => {
   });
 
   return {
-    turnstileSiteKey: getTurnstileKeys(platform?.env).siteKey,
+    hcaptchaSiteKey: getHCaptchaKeys(platform?.env).siteKey,
     relationships,
     directory,
     notesHtml: directory.notes?.trim() ? renderDirectoryNotes(directory.notes) : '',

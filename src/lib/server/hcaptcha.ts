@@ -3,14 +3,14 @@ interface VerificationEnv {
   HCAPTCHA_SECRET_KEY?: string;
 }
 
-export function getTurnstileKeys(env?: VerificationEnv) {
+export function getHCaptchaKeys(env?: VerificationEnv) {
   return {
     siteKey: env?.PUBLIC_HCAPTCHA_SITE_KEY || process.env.PUBLIC_HCAPTCHA_SITE_KEY || '',
     secretKey: env?.HCAPTCHA_SECRET_KEY || process.env.HCAPTCHA_SECRET_KEY || '',
   };
 }
 
-export async function verifyTurnstile(token: string, secret: string, request: typeof fetch = fetch): Promise<boolean> {
+export async function verifyHCaptcha(token: string, secret: string, request: typeof fetch = fetch): Promise<boolean> {
   if (!token || token.length > 4096 || !secret) return false;
   try {
     const body = new URLSearchParams({ secret, response: token });

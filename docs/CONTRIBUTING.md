@@ -25,14 +25,14 @@ Useful scripts from `package.json`:
 | Command | Purpose |
 | --- | --- |
 | `bun run dev:docker` | Start Docker Compose dev environment (app + local `sqld` libSQL server) |
-| `bun run db:sync:dev` | Sync production Turso (read-only) into local `sqld` |
+| `bun run db:sync:prod-to-dev` | Sync production Turso (read-only) into local `sqld` (`db:sync:dev` alias) |
+| `bun run db:sync:dev-to-prod -- --confirm-overwrite-prod` | Overwrite production Turso from local `sqld` (requires explicit confirmation flag) |
 | `bun run dev:docker:down` | Stop Docker Compose dev containers |
 | `bun run dev` | Start the bare-metal SvelteKit dev server |
 | `bun run lint` | Run `oxlint` across `src`, `tests`, and `scripts` |
 | `bun run check` | Run `svelte-check` for TypeScript and Svelte validation |
 | `bun test` | Run Bun unit tests in `tests/unit` |
 | `bun run build` | Build the SvelteKit SSR bundle for Vercel via `vite build` |
-| `bun run build:cloudflare` | Build the SvelteKit SSR bundle for Cloudflare (`DEPLOY_TARGET=cloudflare`) |
 | `bun run db:push` | Push Drizzle schema changes to the configured Turso/libSQL database |
 | `bun run db:seed` | Seed database tables from `src/lib/server/data/` and articles |
 | `bun run preview` | Preview the production SvelteKit build locally |
@@ -41,8 +41,8 @@ Useful scripts from `package.json`:
 ### Environment Variables & Optional Services
 
 - **`PUBLIC_SITE_URL`:** Set in your deployment environment so canonical links, Open Graph URLs, `robots.txt`, and `sitemap.xml` resolve to your domain (defaults to `https://geary.bulsu.tools` via `.env.example` / CI).
-- **Contribution form (Turnstile):** Configure `PUBLIC_TURNSTILE_SITE_KEY` and server-only `TURNSTILE_SECRET_KEY` per environment before enabling submissions, and apply Drizzle migrations before deploying the form and dashboard together. Without valid keys, the form does not accept submissions. For local testing, use Cloudflare's documented Turnstile test keys; never use test keys in production.
-- **Ask Geary (local Workers AI):** To use real Workers AI responses during `bun run dev`, copy `.env.example` to `.env.local` and set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_API_TOKEN` (from the Cloudflare dashboard Workers AI REST API setup). Restart the dev server after changing `.env.local`. Requests use your Cloudflare account and usage limits; this REST connection is enabled only in development while deployments use their Workers AI binding.
+- **Contribution form (hCaptcha):** Configure `PUBLIC_HCAPTCHA_SITE_KEY` and server-only `HCAPTCHA_SECRET_KEY` per environment before enabling submissions, and apply Drizzle migrations before deploying the form and dashboard together. Without valid keys, the form fails closed and does not accept submissions. For local testing, use hCaptcha's documented test keys; never use test keys in production.
+- **Ask Geary (Cloudflare Workers AI REST):** Copy `.env.example` to `.env.local` (or set in Vercel env vars for production) with `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_API_TOKEN` (from the Cloudflare dashboard Workers AI REST API setup). Restart the dev server after changing `.env.local`. Requests use your Cloudflare account and usage limits.
 
 ## 2. Documentation-First Workflow
 
@@ -52,6 +52,7 @@ The `docs/` folder is the source of truth for Geary's scope, requirements, archi
 - [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) — Color tokens, typography, contrast, and component states
 - [SECURITY.md](./SECURITY.md) — OWASP ASVS 5.0 L1 baseline, STRIDE threat model, and secret hygiene
 - [TESTING.md](./TESTING.md) — Test cases and verification layers
+- [ISO_25010_2023_COMPLIANCE.md](./ISO_25010_2023_COMPLIANCE.md) — ISO/IEC 25010:2023 40-subcharacteristic quality compliance matrix
 - [ROADMAP.md](../ROADMAP.md) — Ideas for future work
 - [WRITING_FRAMEWORK.md](./WRITING_FRAMEWORK.md) — Editorial standard for all articles
 
@@ -101,7 +102,7 @@ Never commit directly to `main`. Keep each change focused and easy to review or 
    bun test
    bun run build
    ```
-   GitHub Actions (`.github/workflows/ci.yml`) runs `verify` (`oxlint`, `svelte-check`, `drizzle-kit check`, DB push/seed, unit tests, and both Vercel + Cloudflare builds), Playwright `e2e`, and the `security` job (`gitleaks`, auth/RBAC/CSRF unit and E2E tests) on every pull request targeting `main`.
+   GitHub Actions (`.github/workflows/ci.yml`) runs `verify` (`oxlint`, `svelte-check`, `drizzle-kit check`, DB push/seed, unit tests, and the Vercel SSR build), Playwright `e2e`, and the `security` job (`gitleaks`, auth/RBAC/CSRF unit and E2E tests) on every pull request targeting `main`.
 4. **Open a pull request:** Summarize what changed, why, and the verification output. If you are stacking a PR on another branch that gets squash-merged into `main`, rebase your branch onto `origin/main` (`git rebase --onto origin/main <old-base> <your-branch>`) and force-push with `--force-with-lease` to clear conflicts cleanly.
 
 ## 5. Working with AI Coding Agents

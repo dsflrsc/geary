@@ -9,11 +9,11 @@ import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { checkRateLimit, resolveClientIp } from '#lib/server/rate-limit';
 import { contributionSchema, createContribution } from '#lib/server/repositories/contributions';
-import { getTurnstileKeys, verifyTurnstile } from '#lib/server/turnstile';
+import { getHCaptchaKeys, verifyHCaptcha } from '#lib/server/hcaptcha';
 import { formatCalendarDay } from '#lib/calendar';
 
 export const load: PageServerLoad = ({ platform }) => ({
-  turnstileSiteKey: getTurnstileKeys(platform?.env).siteKey,
+  hcaptchaSiteKey: getHCaptchaKeys(platform?.env).siteKey,
 });
 
 export const actions: Actions = {
@@ -113,9 +113,9 @@ ${values.message}`;
     }
     const parsed = contributionSchema.safeParse(values);
     if (!parsed.success) return fail(400, { error: 'Check the contribution type, message, link, and contact details, then try again.', values });
-    const { secretKey } = getTurnstileKeys(platform?.env);
+    const { secretKey } = getHCaptchaKeys(platform?.env);
     const token = String(form.get('h-captcha-response') ?? '');
-    if (!(await verifyTurnstile(token, secretKey, fetch))) {
+    if (!(await verifyHCaptcha(token, secretKey, fetch))) {
       return fail(400, { error: 'Verification could not be completed. Please try again.', values });
     }
     try {

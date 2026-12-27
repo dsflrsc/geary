@@ -44,11 +44,11 @@ Enduring principles (Section 3) remain stable across stack changes. Technology-s
 | App framework & UI | **SvelteKit** (`^3.4.0`), **Svelte** (`^5.20.0`), **Tailwind CSS** (`^4.3.5`), **Vite** (`^8.3.8`) | **MUST** use Svelte 5 runes and native SvelteKit routing, load functions, and form actions. Prefer framework features over custom abstractions. |
 | Language & static checks | **TypeScript** (`^5.8.0`), `svelte-check` (`^4.1.0`), `oxlint` (`^1.98.0`) | **MUST** keep `strict: true` and `checkJs: true` (`tsconfig.json`). Zero lint or typecheck errors before merging. |
 | Database & ORM | **Turso / libSQL** (`@libsql/client ^0.18.0`), **Drizzle ORM** (`^0.45.4`), `drizzle-kit` (`^0.31.11`) | **MUST** use `@libsql/client/web` for remote libSQL/Turso in production; local SQLite (`file:`/`:memory:`) is dev/test only. |
-| Production runtime | **Cloudflare Workers** (`@sveltejs/adapter-cloudflare ^9.0.0`, `wrangler.jsonc`, `nodejs_compat`, `compatibility_date: 2026-11-24`) + **Vercel** preview/build target (`@sveltejs/adapter-vercel ^7.0.5`, `nodejs22.x`) | **MUST** validate compatibility against Cloudflare Workers' stateless execution model (including 10ms free-tier CPU budget and no cross-request remote client reuse). |
+| Production runtime | **Vercel** (`@sveltejs/adapter-vercel ^7.0.5`, `nodejs22.x`, `vercel.json` pinned to `sin1` Singapore) + **Cloudflare Workers AI** REST API for Ask Geary | **MUST** keep server handlers stateless (no reliance on persistent writable disk or cross-request remote `@libsql/client/web` client reuse). |
 
-> **Local vs. Production Runtime:** Passing under Bun or Node locally does **NOT** guarantee compatibility with Cloudflare Workers. Dynamic `import('cloudflare:workers')` bindings, strict CPU limits, lack of persistent writable disk, and per-request isolate boundaries **MUST** be accounted for in all server code.
+> **Local vs. Production Runtime:** Passing under Bun locally does **NOT** guarantee production Node.js (`nodejs22.x`) serverless compatibility on Vercel. Lack of persistent writable disk, cold-start budgets, and per-request remote DB boundaries **MUST** be accounted for in all server code.
 
-> **Deployment Note:** The repository is configured for **Cloudflare Workers** (with custom domain `geary.bulsu.tools`, `ASSETS`, and `AI` bindings in `wrangler.jsonc`), **not** Cloudflare Pages. Vercel (`@sveltejs/adapter-vercel`) is also built in CI as a secondary target.
+> **Deployment Note:** Production SSR hosting runs on **Vercel** (`sin1`, closest to Philippine students and Turso `aws-ap-southeast-1`) using `@sveltejs/adapter-vercel`, with **hCaptcha** for contribution verification and **Cloudflare Workers AI** retained for Ask Geary inference.
 
 ---
 
@@ -121,10 +121,10 @@ Supporting principles—DRY (eliminate duplicated *knowledge*, not coincidental 
   - **MUST** validate all external inputs (form data, query params, JSON bodies, webhooks) at server trust boundaries using `zod`.
   - **MUST** enforce role-based authorization on every admin/editor route and mutation.
   - **MUST** use database transactions for multi-table or related writes and account for duplicate submissions and idempotency.
-  - **MUST** set explicit timeouts (e.g., `AbortSignal.timeout(...)`) on outbound network calls (Turnstile, Cloudflare cache purge, external APIs).
+  - **MUST** set explicit timeouts (e.g., `AbortSignal.timeout(...)`) on outbound network calls (hCaptcha verification, Workers AI REST, external APIs).
   - **MUST NOT** leak stack traces, SQL errors, secrets, or internal paths to clients.
   - **SHOULD** keep route handlers thin by placing reusable business rules and DB queries in `src/lib/server/` modules.
-  - **MUST** reuse DB handles only within a single request—never cache remote `@libsql/client/web` clients across Cloudflare Worker requests (prevents Error 1101).
+  - **MUST** reuse DB handles only within a single request—never cache remote `@libsql/client/web` clients across serverless invocations.
 
 #### 6. Database Engineering
 - **Objective:** Guarantee schema integrity, predictable query cost, and safe evolution.
@@ -165,11 +165,11 @@ Supporting principles—DRY (eliminate duplicated *knowledge*, not coincidental 
 | TTFB (Time to First Byte, diagnostic) | ≤ 800 ms |
 
 - **Standards:**
-  - **MUST** budget Cloudflare Worker CPU time tightly (free tier: 10ms per request). Avoid runtime Zod `.parse()`, `marked.parse()`, `ensure*Seeded()` queries, or full-table scans on hot public read paths.
+  - **MUST** keep server hot paths lean and bounded. Avoid runtime Zod `.parse()`, `marked.parse()`, `ensure*Seeded()` queries, or full-table scans on hot public read paths.
   - **MUST** optimize images, SVGs, fonts, and JS payloads (resize raster assets to display dimensions, lazy-load non-critical UI, keep root layout lean).
   - **MUST** prevent layout shifts by reserving dimensions for images, embeds, and dynamic banners.
   - **MUST** parallelize independent I/O (`Promise.all`) to avoid sequential request waterfalls.
-  - **SHOULD** configure explicit `Cache-Control` and `CDN-Cache-Control` (`s-maxage` + `stale-while-revalidate`) on public SSR and generated JSON/XML endpoints, with targeted URL cache invalidation on writes.
+  - **SHOULD** configure explicit `Cache-Control` (`s-maxage=60, stale-while-revalidate=300` in `src/lib/server/cache.ts`) on public SSR and generated JSON/XML endpoints, clearing in-process Ask index caches on content writes.
   - **SHOULD** measure both cold-cache and warm-cache performance across the full student retrieval journey (search → guide/document/directory/map/calendar), not just `/`.
 
 #### 9. Security Engineering
@@ -180,7 +180,7 @@ Supporting principles—DRY (eliminate duplicated *knowledge*, not coincidental 
   - **MUST** prevent XSS, SQL injection, and unsafe Markdown/HTML rendering (sanitize/escape untrusted content before `{@html}`).
   - **MUST** maintain Content Security Policy (nonce mode in `vite.config.ts`) and security headers (`x-content-type-options`, `x-frame-options`, `referrer-policy`, `permissions-policy`).
   - **MUST** store secrets in environment variables/secret managers only—never commit credentials (verified by Gitleaks in CI). Rotate compromised secrets immediately.
-  - **MUST** rate-limit abusive endpoints (e.g., `/api/ask`, `/contribute`) and verify Turnstile server-side where configured.
+  - **MUST** rate-limit abusive endpoints (e.g., `/api/ask`, `/contribute`) and verify hCaptcha server-side (`src/lib/server/hcaptcha.ts`) where configured.
   - **MUST** record administrative mutations in `admin_audit_logs` without storing passwords, tokens, or unnecessary PII.
   - **SHOULD** monitor dependencies with Dependency Review and CodeQL, and follow responsible disclosure (`SECURITY.md`).
 
@@ -199,7 +199,7 @@ Supporting principles—DRY (eliminate duplicated *knowledge*, not coincidental 
 - **Standards:**
   - **MUST** handle expected failures explicitly with appropriate status codes (`404` for missing, `503` + `retry-after` for transient backend outages).
   - **MUST NOT** silently swallow database errors or return stale bundled seed data as if it were live authoritative state.
-  - **MUST** isolate optional dependencies (e.g., Ask Geary, Turnstile, cache purge) so their outage never blocks access to guides, documents, directories, map, or calendar.
+  - **MUST** isolate optional dependencies (e.g., Ask Geary, hCaptcha) so their outage never blocks access to guides, documents, directories, map, or calendar.
   - **MUST** preserve user input on recoverable form/network errors and prevent duplicate submissions.
   - **SHOULD** bound external calls with timeouts and limited retries where safe/idempotent.
 
@@ -226,7 +226,7 @@ Supporting principles—DRY (eliminate duplicated *knowledge*, not coincidental 
   - `bun run db:push` / `bun run db:seed` — apply migrations and seed local SQLite
   - `bun run test` / `bun run test:unit` — unit tests (`bun test tests/unit`)
   - `bun run test:e2e` — Playwright E2E/a11y/security suite
-  - `bun run build` / `bun run build:cloudflare` — production builds (Vercel / Cloudflare)
+  - `bun run build` — production SSR build (`@sveltejs/adapter-vercel`)
 - **Standards:**
   - **MUST** keep local verification aligned with CI gates.
   - **MUST** document required environment variables without committing real values (`.env.local` stays gitignored).
@@ -238,7 +238,7 @@ Supporting principles—DRY (eliminate duplicated *knowledge*, not coincidental 
 - **Standards:**
   - **MUST** commit `bun.lock` and install with `bun install --frozen-lockfile` in CI.
   - **MUST** use Bun exclusively as the package manager (no stray `package-lock.json` / `pnpm-lock.yaml`).
-  - **MUST** justify every new dependency by checking: native/platform alternative, maintenance health, security history, license compatibility, client/server bundle impact, and Cloudflare Workers compatibility.
+  - **MUST** justify every new dependency by checking: native/platform alternative, maintenance health, security history, license compatibility, client/server bundle impact, and Node.js 22 serverless compatibility.
   - **MUST** remove unused dependencies and prioritize security patches (e.g., `overrides` for transitive CVEs when needed).
   - **SHOULD** inspect install scripts and upgrade dependencies deliberately rather than blindly.
 
@@ -254,7 +254,7 @@ Supporting principles—DRY (eliminate duplicated *knowledge*, not coincidental 
 
 #### 16. CI/CD
 - **Objective:** Prevent broken, insecure, or incompatible changes from reaching production.
-- **Current CI (`.github/workflows/`):** `ci.yml` (`Verify`: lint, check, `drizzle-kit check`, db push/seed, unit tests, Vercel + Cloudflare builds; `E2E & Accessibility Smoke`; `Security`: Gitleaks, security unit & E2E tests), `codeql.yml`, and `dependency-review.yml`.
+- **Current CI (`.github/workflows/`):** `ci.yml` (`Verify`: lint, check, `drizzle-kit check`, db push/seed, unit tests, Vercel SSR build; `E2E & Accessibility Smoke`; `Security`: Gitleaks, security unit & E2E tests), `codeql.yml`, `dependency-review.yml`, and `post-deploy-smoke.yml`.
 - **Standards:**
   - **MUST** pass all required CI jobs before merge; a passing build alone is **NOT** sufficient.
   - **MUST** isolate preview/CI environments from production secrets and Turso production data.
@@ -268,10 +268,10 @@ Supporting principles—DRY (eliminate duplicated *knowledge*, not coincidental 
 #### 17. Infrastructure
 - **Objective:** Keep hosting simple, secure, predictable in cost, and fast for Philippine students.
 - **Standards:**
-  - **MUST** keep infrastructure configuration version-controlled (`wrangler.jsonc`, `vite.config.ts`, `drizzle.config.ts`, `.github/workflows/`).
+  - **MUST** keep infrastructure configuration version-controlled (`vercel.json`, `vite.config.ts`, `drizzle.config.ts`, `.github/workflows/`).
   - **MUST** separate dev, preview, and production environments and secrets.
   - **MUST** prevent CDN/edge caching of authenticated, admin, and `/contribute` responses (`private, no-store` or `no-store`).
-  - **SHOULD** monitor Cloudflare Worker CPU/invocation limits, Turso row reads/writes, and geographic latency between Cloudflare edge PoPs and the Turso primary region.
+  - **SHOULD** monitor Vercel function invocations/errors, Turso row reads/writes, and geographic latency between Vercel `sin1` and Turso `aws-ap-southeast-1`.
   - **MUST** protect Cloudflare, Turso, GitHub, and Vercel accounts with MFA and least-privilege tokens.
   - **SHOULD NOT** add new infrastructure platforms without demonstrated operational or technical benefit.
 
@@ -336,7 +336,7 @@ Scale rigor to risk and scope across these stages:
 5. **Verification** — run proportionate local checks (lint, typecheck, schema, tests, build, manual/a11y spot checks).
 6. **Review** — inspect diff against Definition of Done (Section 5).
 7. **Preview & deployment** — verify CI and preview; apply backward-compatible DB migrations as coordinated.
-8. **Post-deployment monitoring** — watch Cloudflare logs/errors and run smoke checks on affected routes.
+8. **Post-deployment monitoring** — watch Vercel runtime logs/errors and run smoke checks on affected routes.
 9. **Documentation maintenance** — update authoritative docs only when contracts, architecture, or scope changed.
 
 Small copy/article edits need only targeted checks (e.g., `bun test tests/unit/content.test.ts` + `humanizer`). Schema, auth, security, or Worker hot-path edits require the full workflow.
@@ -354,7 +354,7 @@ Distinguish obligation tiers clearly. Do **NOT** claim formal certification or f
 | **Target benchmark** | OWASP ASVS 5.0 Level 1, OWASP Top 10, OWASP API Security Top 10 | Security baseline and review checklist (see `docs/SECURITY.md`). |
 | **Target benchmark** | Core Web Vitals (LCP, INP, CLS) | Real-user mobile performance targets. |
 | **Voluntary reference** | OpenAPI 3.1 | Optional formal contract spec for `/api/v1/*` if external consumers grow. |
-| **Voluntary reference** | ISO/IEC 25010 (Product Quality), ISO/IEC 25012 (Data Quality) | Vocabulary for quality reviews and institutional handover readiness. |
+| **Voluntary reference** | ISO/IEC 25010:2023 (Product Quality — [compliance matrix](./docs/ISO_25010_2023_COMPLIANCE.md)), ISO/IEC 25012 (Data Quality) | Vocabulary and traceability matrix for quality reviews and institutional handover readiness. |
 
 ---
 
@@ -372,7 +372,7 @@ Scale gates to change risk. **Auto** = enforced by CI/tools; **Manual** = requir
 | Accessibility | WCAG 2.2 AA (`axe-core` clean on smoke routes + keyboard/focus sanity) | Auto + Manual |
 | Performance | No new hot-path DB scans, bloated root layout, or unoptimized assets; Worker CPU safe | Manual (+ build size) |
 | Data integrity | Parameterized queries, transactional related writes, immutable migration, safe deletion | Auto + Manual |
-| Runtime compatibility | Both `bun run build` and `bun run build:cloudflare` succeed; no cross-request remote DB caching | Auto + Manual |
+| Runtime compatibility | `bun run build` succeeds (`@sveltejs/adapter-vercel`); no cross-request remote DB caching | Auto + Manual |
 | Deployment readiness | Backward-compatible migration order, required env vars/purges noted, rollback clear | Manual |
 | Documentation | Authoritative docs updated only if routes, schemas, API, or scope changed | Manual |
 | Honesty & disclosure | Failed checks, assumptions, and unresolved limitations explicitly reported | Manual |

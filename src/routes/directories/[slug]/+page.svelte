@@ -214,7 +214,7 @@
 </div>
 
 {#key dir.slug}
-<ContributionDialog bind:open={contributionOpen} context={{ type: 'directory', slug: dir.slug, title: contributionRecord?.name ?? dir.title, entityId: contributionRecord ? 'record:' + dir.slug + ':' + contributionRecord.id : undefined }} siteKey={data.turnstileSiteKey} returnFocus={contributionTrigger} />
+<ContributionDialog bind:open={contributionOpen} context={{ type: 'directory', slug: dir.slug, title: contributionRecord?.name ?? dir.title, entityId: contributionRecord ? 'record:' + dir.slug + ':' + contributionRecord.id : undefined }} siteKey={data.hcaptchaSiteKey} returnFocus={contributionTrigger} />
 {/key}
 
 {#if details}

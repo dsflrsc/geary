@@ -22,11 +22,11 @@
   interface Props {
     relationships: Record<string, ResourceAction[]>;
     officeContacts?: Record<string, LocationOfficeContact[]>;
-    turnstileSiteKey?: string;
+    hcaptchaSiteKey?: string;
     map: MapApiResponse;
   }
 
-  const { map, relationships, officeContacts = {}, turnstileSiteKey = '' }: Props = $props();
+  const { map, relationships, officeContacts = {}, hcaptchaSiteKey = '' }: Props = $props();
 
   function formatViewBox(vb: ViewBoxRect): string {
     return `${vb.x} ${vb.y} ${vb.width} ${vb.height}`;
@@ -41,6 +41,7 @@
   });
 
   let query = $state('');
+  let attributionDismissed = $state(false);
   let selectedBuildingId = $state<string | null>(null);
   let highlightedLocationId = $state<string | null>(null);
   let hoveredBuildingId = $state<string | null>(null);
@@ -470,8 +471,10 @@
       {hasInteractiveBuildings}
       {relationships}
       {officeContacts}
-      {turnstileSiteKey}
+      {hcaptchaSiteKey}
       {attributionLinks}
+      {attributionDismissed}
+      onDismissAttribution={() => (attributionDismissed = true)}
       {selectedBuilding}
       {highlightedLocationId}
       onClearSelection={handleClearSelection}
@@ -481,7 +484,9 @@
   </div>
 
   <div
-    class="pointer-events-none absolute right-3 bottom-29 z-10 flex flex-col items-center gap-2 lg:right-4 lg:bottom-16"
+    class={`pointer-events-none absolute right-3 z-10 flex flex-col items-center gap-2 max-lg:motion-safe:transition-[bottom] max-lg:motion-safe:duration-200 max-lg:motion-safe:ease-out lg:right-4 lg:bottom-16 ${
+      attributionDismissed ? 'bottom-29' : 'bottom-41'
+    }`}
   >
     <div
       role="img"

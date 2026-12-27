@@ -5,7 +5,7 @@ import { migrate } from 'drizzle-orm/libsql/migrator';
 import { articles } from '../../src/lib/server/db/schema';
 import { getDb } from '../../src/lib/server/db';
 import { contributionSchema, countNewContributions, createContribution, deleteContribution, listContributions } from '../../src/lib/server/repositories/contributions';
-import { verifyTurnstile } from '../../src/lib/server/turnstile';
+import { verifyHCaptcha } from '../../src/lib/server/hcaptcha';
 import { resetRateLimits } from '../../src/lib/server/rate-limit';
 import { actions as publicActions } from '../../src/routes/contribute/+page.server';
 import { actions as adminActions } from '../../src/routes/admin/contributions/[id]/+page.server';
@@ -31,11 +31,11 @@ describe('Contribution submission and review', () => {
       expect(String(init?.body)).toBe('secret=secret&response=token');
       return Response.json({ success: true });
     }) as typeof fetch;
-    expect(await verifyTurnstile('token', 'secret', ok)).toBe(true);
-    expect(await verifyTurnstile('', 'secret', ok)).toBe(false);
-    expect(await verifyTurnstile('token', '', ok)).toBe(false);
-    expect(await verifyTurnstile('token', 'secret', (async () => Response.json({ success: false })) as unknown as typeof fetch)).toBe(false);
-    expect(await verifyTurnstile('token', 'secret', (async () => { throw new Error('unavailable'); }) as unknown as typeof fetch)).toBe(false);
+    expect(await verifyHCaptcha('token', 'secret', ok)).toBe(true);
+    expect(await verifyHCaptcha('', 'secret', ok)).toBe(false);
+    expect(await verifyHCaptcha('token', '', ok)).toBe(false);
+    expect(await verifyHCaptcha('token', 'secret', (async () => Response.json({ success: false })) as unknown as typeof fetch)).toBe(false);
+    expect(await verifyHCaptcha('token', 'secret', (async () => { throw new Error('unavailable'); }) as unknown as typeof fetch)).toBe(false);
   });
 
   test('stores optional contact details and validates supplied email', async () => {

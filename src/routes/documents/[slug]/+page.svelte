@@ -82,5 +82,5 @@
 </div>
 
 {#key doc.slug}
-<ContributionDialog bind:open={contributionOpen} context={{ type: 'document', slug: doc.slug, title: doc.name }} siteKey={data.turnstileSiteKey} returnFocus={contributionTrigger} />
+<ContributionDialog bind:open={contributionOpen} context={{ type: 'document', slug: doc.slug, title: doc.name }} siteKey={data.hcaptchaSiteKey} returnFocus={contributionTrigger} />
 {/key}

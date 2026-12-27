@@ -25,7 +25,7 @@
 <ArticleLayout
   guideSlug={data.guideSlug}
   inlineCards={data.inlineCards}
-  turnstileSiteKey={data.turnstileSiteKey}
+  hcaptchaSiteKey={data.hcaptchaSiteKey}
   title={data.title}
   formattedDate={data.formattedDate}
   formattedVerifiedDate={data.formattedVerifiedDate}
