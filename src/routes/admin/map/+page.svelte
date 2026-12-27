@@ -10,7 +10,30 @@
   import { enhance, type SubmitFunction } from '$app/forms';
   import type { PageProps } from './$types';
   import type { CampusCollege, CampusLabel, CampusLocation, LocationCategory } from '#lib/map-types';
-  import { getCollegeShortLabel, getLocationType, groupLocationsByFloor, parseViewBox, type ViewBoxRect } from '#lib/map-search';
+  import { getCollegeShortLabel, getLocationType, groupLocationsByFloor, parseViewBox } from '#lib/map-search';
+  import {
+    activeTool,
+    drawingTools,
+    featureTypeOptions,
+    featureTypes,
+    formatViewBox,
+    inactiveTool,
+    markerTools,
+    rotatePoint,
+    toolButton,
+    transformHandlesForBounds,
+    type CreationTool,
+    type FeatureRow,
+    type FeatureType,
+    type HistorySnapshot,
+    type PathGroup,
+    type PendingShape,
+    type Selection,
+    type ToolMode,
+    type TransformHandle,
+  } from '#lib/components/admin/map/editor-constants';
+  import MapEmptyInspector from '#lib/components/admin/map/MapEmptyInspector.svelte';
+  import MapZoomControls from '#lib/components/admin/map/MapZoomControls.svelte';
   import {
     clientPointToSvg,
     computeCentroid,
@@ -28,72 +51,10 @@
   const registerWorkspaceActions = getContext<RegisterWorkspaceActions>(workspaceHeaderActions);
   onMount(() => registerWorkspaceActions(mapSaveControls));
 
-  type ToolMode = 'label' | 'select' | 'transform' | 'rect' | 'polygon' | 'path' | 'river' | 'gate' | 'building-entrance';
-  type PathGroup = 'main' | 'campus2' | 'river';
-  type Selection =
-    | { type: 'building'; id: string }
-    | { type: 'label'; index: number; placement: number }
-    | { type: 'park'; index: number }
-    | { type: 'gate'; index: number }
-    | { type: 'path'; group: PathGroup; index: number }
-    | null;
-
-  const featureTypes = {
-    buildings: { label: 'Buildings', search: 'buildings', icon: 'M4 21V8l8-5 8 5v13M2 21h20M9 21v-5h6v5M9 10h.01M15 10h.01' },
-    parks: { label: 'Parks', search: 'parks', icon: 'M12 22v-5M12 2l-5 7h3l-5 7h14l-5-7h3z' },
-    gates: { label: 'Gates', search: 'gates', icon: 'M3 21V5h4v16m10 0V5h4v16M7 8h10M7 17h10M12 8v9' },
-    entrances: { label: 'Building entrances', search: 'entrances', icon: 'M13 4h6v16h-6M4 12h11m-4-4 4 4-4 4' },
-    labels: { label: 'Labels', search: 'labels', icon: 'M4 7V4h16v3M12 4v16M8 20h8' },
-    rivers: { label: 'Rivers', search: 'rivers', icon: 'M2 8q2.5-4 5 0t5 0 5 0 5 0M2 16q2.5-4 5 0t5 0 5 0 5 0' },
-    walkways: { label: 'Walkways', search: 'walkways', icon: 'M4 20c10 0 3-16 13-16m-7 16c10 0 3-16 11-16' },
-  } as const;
-  type FeatureType = keyof typeof featureTypes;
-  interface FeatureRow {
-    key: string;
-    name: string;
-    target: NonNullable<Selection>;
-    type: FeatureType;
-    detail?: string;
-  }
-  type CreationTool = Exclude<ToolMode, 'select' | 'transform'>;
-  const drawingTools = [
-    { id: 'rect', label: 'Rectangle', activeLabel: 'Draw rectangle', icon: 'M4 6h16v12H4z' },
-    { id: 'polygon', label: 'Polygon', activeLabel: 'Draw polygon', icon: 'M12 3 21 9l-3.5 11h-11L3 9z' },
-    { id: 'river', label: 'River', activeLabel: 'Draw river', icon: featureTypes.rivers.icon },
-    { id: 'path', label: 'Walkway', activeLabel: 'Draw walkway', icon: 'M4 20c10 0 3-16 13-16m-7 16c10 0 3-16 11-16' },
-  ] as const;
-  const markerTools = [
-    { id: 'label', label: 'Label', activeLabel: 'Add label', icon: featureTypes.labels.icon },
-    { id: 'gate', label: 'Gate', activeLabel: 'Add gate', icon: 'M3 21V5h4v16m10 0V5h4v16M7 8h10M7 17h10M12 8v9' },
-    { id: 'building-entrance', label: 'Building entrance', activeLabel: 'Add building entrance', icon: 'M13 4h6v16h-6M4 12h11m-4-4 4 4-4 4' },
-  ] as const;
-  const toolButton = 'inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-brand-crimson disabled:cursor-not-allowed disabled:opacity-45';
-  const activeTool = 'border-brand-crimson/30 bg-brand-crimson-wash text-brand-crimson';
-  const inactiveTool = 'border-border-subtle bg-canvas-paper text-ink-secondary hover:border-brand-crimson hover:text-ink-primary';
-  const featureTypeOptions = Object.keys(featureTypes) as FeatureType[];
-
-  interface PendingShape {
-    kind: 'closed' | 'gate' | 'building-entrance';
-    svgPath?: string;
-    x: number;
-    y: number;
-  }
-
-  interface HistorySnapshot {
-    svgPath: string;
-    centerX: number;
-    centerY: number;
-    labelTransform?: { scale: number; rotation: number };
-  }
-
   const { data, form }: PageProps = $props();
   const activeBounds = $derived(parseViewBox(data.viewBox));
   const viewport = createMapViewport(untrack(() => activeBounds), { minViewBoxWidth: 40 });
   let previousCampusId = untrack(() => data.campus.id);
-
-  function formatViewBox(vb: ViewBoxRect): string {
-    return `${vb.x} ${vb.y} ${vb.width} ${vb.height}`;
-  }
 
   let tool = $state<ToolMode>('select');
   let transformMode = $state<'scale' | 'warp'>('scale');
@@ -152,7 +113,7 @@
   let cursorPoint = $state<MapPoint | null>(null);
 
   // Vertex / center / free-transform dragging state
-  type TransformHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
+
   let dragKind = $state<
     | 'vertex'
     | 'center'
@@ -182,16 +143,7 @@
   let dragBaseLocalPoints = $state<MapPoint[]>([]);
   let dragBaseRings = $state<MapPoint[][]>([]);
 
-  function rotatePoint(p: MapPoint, center: MapPoint, angle: number): MapPoint {
-    const cos = Math.cos(angle);
-    const sin = Math.sin(angle);
-    const dx = p.x - center.x;
-    const dy = p.y - center.y;
-    return {
-      x: center.x + dx * cos - dy * sin,
-      y: center.y + dx * sin + dy * cos,
-    };
-  }
+
 
   function startPendingRotate(e: PointerEvent) {
     if (!pendingParsed || !pendingBounds) return;
@@ -531,21 +483,7 @@
     dragSnapshot = geometrySnapshot();
   }
 
-  function transformHandlesForBounds(bounds: { minX: number; minY: number; maxX: number; maxY: number }) {
-    const { minX, minY, maxX, maxY } = bounds;
-    const midX = (minX + maxX) / 2;
-    const midY = (minY + maxY) / 2;
-    return [
-      { id: 'nw' as TransformHandle, x: minX, y: minY, cursor: 'cursor-nwse-resize' },
-      { id: 'n' as TransformHandle, x: midX, y: minY, cursor: 'cursor-ns-resize' },
-      { id: 'ne' as TransformHandle, x: maxX, y: minY, cursor: 'cursor-nesw-resize' },
-      { id: 'e' as TransformHandle, x: maxX, y: midY, cursor: 'cursor-ew-resize' },
-      { id: 'se' as TransformHandle, x: maxX, y: maxY, cursor: 'cursor-nwse-resize' },
-      { id: 's' as TransformHandle, x: midX, y: maxY, cursor: 'cursor-ns-resize' },
-      { id: 'sw' as TransformHandle, x: minX, y: maxY, cursor: 'cursor-nesw-resize' },
-      { id: 'w' as TransformHandle, x: minX, y: midY, cursor: 'cursor-ew-resize' },
-    ];
-  }
+
 
   const pendingTransformHandles = $derived.by(() => {
     if (!pendingBounds) return [] as Array<{ id: TransformHandle; x: number; y: number; cursor: string }>;
@@ -2270,35 +2208,20 @@
       {/if}
       </aside>
       {:else}
-        <aside aria-label="Map editor details" class="pointer-events-auto flex min-h-0 max-h-[42vh] flex-col overflow-hidden rounded-2xl border border-border-subtle bg-surface-card shadow-md lg:max-h-[min(28rem,100%)]">
-          <div class="px-3 py-2.5">
-            <p class="font-heading text-sm font-bold text-ink-primary lg:text-base">{data.campus.name}</p>
-            <p class="mt-0.5 text-xs text-ink-secondary">
-              Select any building on the map to see the locations inside.
-            </p>
-          </div>
-        </aside>
+        <MapEmptyInspector campusName={data.campus.name} />
       {/if}
     </div>
 
     <section class="absolute inset-0 flex min-h-0 flex-col overflow-hidden" aria-label="Campus map canvas">
-      <div class="pointer-events-none absolute right-3 bottom-3 z-20 flex items-center gap-1.5">
-        <Button.Root type="button" onclick={viewport.zoomIn} class="pointer-events-auto cursor-pointer rounded-lg border border-border-subtle bg-surface-card px-2.5 py-1.5 text-xs font-semibold text-ink-primary shadow-sm hover:border-brand-crimson">+</Button.Root>
-        <Button.Root type="button" onclick={viewport.zoomOut} class="pointer-events-auto cursor-pointer rounded-lg border border-border-subtle bg-surface-card px-2.5 py-1.5 text-xs font-semibold text-ink-primary shadow-sm hover:border-brand-crimson">−</Button.Root>
-        <Button.Root type="button" onclick={viewport.resetView} class="pointer-events-auto cursor-pointer rounded-lg border border-border-subtle bg-surface-card px-2.5 py-1.5 text-xs font-semibold text-ink-primary shadow-sm hover:border-brand-crimson">Reset</Button.Root>
-      </div>
-
-      {#if (tool === 'polygon' || drawingLine) && polyPoints.length > 0}
-        <div class="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-border-subtle bg-surface-card px-3.5 py-1.5 shadow-md">
-          <span class="text-xs text-ink-secondary">{polyPoints.length} points</span>
-          <Button.Root type="button" onclick={finishPolyOrPath} class="cursor-pointer rounded-full bg-brand-crimson-solid px-3 py-1 text-xs font-semibold text-white">
-            Finish
-          </Button.Root>
-          <Button.Root type="button" onclick={() => setTool('select')} class="cursor-pointer text-xs font-medium text-ink-muted hover:text-ink-primary">
-            Cancel
-          </Button.Root>
-        </div>
-      {/if}
+      <MapZoomControls
+        onZoomIn={viewport.zoomIn}
+        onZoomOut={viewport.zoomOut}
+        onResetView={viewport.resetView}
+        showDrawBar={tool === 'polygon' || drawingLine}
+        pointCount={polyPoints.length}
+        onFinishDraw={finishPolyOrPath}
+        onCancelDraw={() => setTool('select')}
+      />
 
       <svg
         bind:this={viewport.svgEl}
