@@ -1566,7 +1566,7 @@
           type="button"
           aria-pressed={tool === 'transform'}
           title="Transform selected shape"
-          class={`${toolButton} min-w-[116px] justify-between ${tool === 'transform' ? activeTool : inactiveTool}`}
+          class={`${toolButton} w-[124px] shrink-0 justify-between ${tool === 'transform' ? activeTool : inactiveTool}`}
         >
           <span class="inline-flex items-center gap-1.5">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M15 3h6v6M10 14 21 3" /></svg>
