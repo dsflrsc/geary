@@ -165,7 +165,7 @@
 
 {#snippet attributionLinks()}
   <a href={mapAttribution.sourceUrl} class="rounded-sm font-medium hover:text-brand-crimson focus-visible:outline-2 focus-visible:outline-brand-crimson">{mapAttribution.credit}</a>
-  <a href="/terms#campus-map-data" class="rounded-sm hover:text-brand-crimson focus-visible:outline-2 focus-visible:outline-brand-crimson">© Geary</a>
+  <a href="/terms#campus-map-data" class="rounded-sm font-medium hover:text-brand-crimson focus-visible:outline-2 focus-visible:outline-brand-crimson">© Geary</a>
 {/snippet}
 
 <section
