@@ -58,7 +58,7 @@ export const GET: RequestHandler = async ({ platform, url }) => {
       preview: `${event.monthLabel} ${event.dateText} · ${categoryLabel}`,
       href: `/calendar?${new URLSearchParams({ month: event.month, event: event.id })}`,
       categoryLabel,
-      headings: [event.monthLabel, event.dateText, categoryLabel, calendarDataset.meta.academicYear],
+      headings: [calendarDataset.meta.academicYear],
     };
   });
 
@@ -88,11 +88,16 @@ export const GET: RequestHandler = async ({ platform, url }) => {
     const isMain = ds.campus.id === 'main';
     const campusParams: Record<string, string> = isMain ? {} : { campus: ds.campus.id };
     const campusTag = isMain ? '' : `${ds.campus.shortName} Campus · `;
-    const campusKeywords = isMain ? [] : [ds.campus.name, ds.campus.shortName, ds.campus.municipality].filter(Boolean);
+    const { municipality, shortName } = ds.campus;
+    const campusKeywords = isMain || !municipality || municipality === shortName ? [] : [municipality];
 
     return ds.buildings
       .filter((building) => building.interactive !== false)
       .flatMap((building) => {
+        // Search already matches the building name in the title or preview.
+        const buildingKeywords = building.shortLabel === building.name
+          ? campusKeywords
+          : [building.shortLabel, ...campusKeywords];
         const buildingEntry: UnifiedSearchItem = {
           slug: `map-${building.id}`,
           kind: 'location',
@@ -101,7 +106,7 @@ export const GET: RequestHandler = async ({ platform, url }) => {
           preview: isMain ? building.summary : `${ds.campus.name}${building.summary ? ` · ${building.summary}` : ''}`,
           href: `/map?${new URLSearchParams({ ...campusParams, building: building.id })}`,
           categoryLabel: isMain ? 'Building' : ds.campus.name,
-          headings: [building.shortLabel, ...campusKeywords],
+          headings: buildingKeywords,
         };
 
         const collegeEntries: UnifiedSearchItem[] = (building.colleges ?? []).map((college) => ({
@@ -112,7 +117,7 @@ export const GET: RequestHandler = async ({ platform, url }) => {
           preview: `${campusTag}Located in ${building.name}`,
           href: `/map?${new URLSearchParams({ ...campusParams, building: building.id, location: college.id })}`,
           categoryLabel: isMain ? 'College' : ds.campus.name,
-          headings: [building.name, building.shortLabel, ...campusKeywords, ...(college.keywords ?? [])],
+          headings: [...buildingKeywords, ...(college.keywords ?? [])],
         }));
 
         const locationEntries: UnifiedSearchItem[] = building.locations.map((location) => {
@@ -128,12 +133,7 @@ export const GET: RequestHandler = async ({ platform, url }) => {
             preview: `${campusTag}${building.name}${floorText}${notesText}`,
             href: `/map?${new URLSearchParams({ ...campusParams, building: building.id, location: location.id })}`,
             categoryLabel,
-            headings: [
-              building.name,
-              building.shortLabel,
-              ...campusKeywords,
-              ...(location.keywords ?? []),
-            ],
+            headings: [...buildingKeywords, ...(location.keywords ?? [])],
           };
         });
 
@@ -194,7 +194,7 @@ export const GET: RequestHandler = async ({ platform, url }) => {
             preview: [rec.category, rec.details].filter(Boolean).join(' · ') || dir.title,
             href: `/directories/${dir.slug}?record=${encodeURIComponent(rec.id)}`,
             categoryLabel: dir.title,
-            headings: [...(rec.category ? [rec.category] : []), ...rec.aliases],
+            headings: rec.aliases,
           }))
         : dir.slug === 'student-organizations'
         ? dir.records.map((rec) => ({
@@ -211,9 +211,7 @@ export const GET: RequestHandler = async ({ platform, url }) => {
             href: `/directories/${dir.slug}?record=${encodeURIComponent(rec.id)}`,
             categoryLabel: dir.title,
             headings: [
-              ...(rec.acronym ? [rec.acronym] : []),
               ...(rec.category ? [rec.category] : []),
-              ...(rec.college ? [rec.college.abbr, rec.college.name] : []),
               ...rec.aliases,
             ],
           }))
@@ -227,8 +225,7 @@ export const GET: RequestHandler = async ({ platform, url }) => {
               href: `/directories/${dir.slug}?record=${encodeURIComponent(rec.id)}`,
               categoryLabel: dir.title,
               headings: [
-                rec.campus,
-                ...(rec.college ? [rec.college.abbr, rec.college.name] : []),
+                ...(rec.college ? [rec.college.name] : []),
                 ...rec.aliases,
               ],
             }))
@@ -241,10 +238,7 @@ export const GET: RequestHandler = async ({ platform, url }) => {
               href: `/directories/${dir.slug}?record=${encodeURIComponent(rec.id)}`,
               categoryLabel: dir.title,
               headings: [
-                rec.campus,
-                rec.location,
                 ...rec.emails,
-                ...(rec.phone ? [rec.phone] : []),
                 ...rec.aliases,
               ],
             }));
