@@ -7,6 +7,14 @@ on:
         description: 'Deployed site base URL to smoke-check'
         required: true
         default: 'https://geary.bulsu.tools'
+  workflow_call:
+    inputs:
+      base_url:
+        description: 'Deployed site base URL to smoke-check'
+        required: false
+        type: string
+        default: 'https://geary.bulsu.tools'
+  deployment_status:
 
 permissions: {}
 
@@ -15,10 +23,14 @@ jobs:
     name: Smoke check core public routes
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment_status.environment == 'Production')
     steps:
       - name: Check core public routes with bounded retries
         env:
-          BASE_URL: ${{ inputs.base_url }}
+          BASE_URL: ${{ github.event.deployment_status.environment_url || inputs.base_url || 'https://geary.bulsu.tools' }}
         run: |
           set -euo pipefail
           routes=(

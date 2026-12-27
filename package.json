@@ -28,6 +28,7 @@
     "db:sync:dev": "bun scripts/sync-prod-to-dev.ts",
     "db:sync:prod-to-dev": "bun scripts/sync-prod-to-dev.ts",
     "db:sync:dev-to-prod": "bun scripts/sync-dev-to-prod.ts",
+    "db:prune:retention": "bun scripts/prune-retention.ts",
     "dev:docker": "docker compose up",
     "dev:docker:down": "docker compose down"
   },
