@@ -62,67 +62,115 @@ export const GET: RequestHandler = async ({ platform, url }) => {
     };
   });
 
-  const locations: UnifiedSearchItem[] = mapDataset.buildings
-    .filter((building) => building.interactive !== false)
-    .flatMap((building) => {
-      const buildingEntry: UnifiedSearchItem = {
-        slug: `map-${building.id}`,
-        kind: 'location',
-        typeLabel: 'Building',
-        title: building.name,
-        preview: building.summary,
-        href: `/map?${new URLSearchParams({ building: building.id })}`,
-        categoryLabel: 'Building',
-        headings: [building.shortLabel],
-      };
+    const allMapDatasets = [
+      mapDataset,
+      ...(await Promise.all(
+        mapDataset.campuses
+          .filter((campus) => campus.id !== mapDataset.campus.id)
+          .map((campus) => loadMapDataset(platform?.env, db, campus.id)),
+      )),
+    ];
 
-      const collegeEntries: UnifiedSearchItem[] = (building.colleges ?? []).map((college) => ({
-        slug: `map-${building.id}-${college.id}`,
-        kind: 'location',
-        typeLabel: 'College',
-        title: college.name,
-        preview: `Located in ${building.name}`,
-        href: `/map?${new URLSearchParams({ building: building.id, location: college.id })}`,
-        categoryLabel: 'College',
-        headings: [building.name, building.shortLabel, ...(college.keywords ?? [])],
-      }));
+  const campuses: UnifiedSearchItem[] = mapDataset.campuses
+    .filter((campus) => campus.id !== mapDataset.campus.id)
+    .map((campus) => ({
+      slug: `map-campus-${campus.id}`,
+      kind: 'location',
+      typeLabel: 'Campus',
+      title: campus.name,
+      preview: campus.municipality ? `BulSU satellite campus · ${campus.municipality}` : 'BulSU satellite campus',
+      href: `/map?${new URLSearchParams({ campus: campus.id })}`,
+      categoryLabel: 'Campus',
+      headings: [campus.shortName, campus.municipality, 'campus', 'satellite'].filter(Boolean),
+    }));
 
-      const locationEntries: UnifiedSearchItem[] = building.locations.map((location) => {
-        const typeLabel = getLocationTypeLabel(location);
-        const categoryLabel = LOCATION_CATEGORY_LABELS[location.category];
-        const floorText = location.floor ? ` · ${location.floor}` : '';
-        const notesText = location.notes ? ` — ${location.notes}` : '';
-        return {
-          slug: `map-${building.id}-${location.id}`,
+  const locations: UnifiedSearchItem[] = allMapDatasets.flatMap((ds) => {
+    const isMain = ds.campus.id === 'main';
+    const campusParams: Record<string, string> = isMain ? {} : { campus: ds.campus.id };
+    const campusTag = isMain ? '' : `${ds.campus.shortName} Campus · `;
+    const campusKeywords = isMain ? [] : [ds.campus.name, ds.campus.shortName, ds.campus.municipality].filter(Boolean);
+
+    return ds.buildings
+      .filter((building) => building.interactive !== false)
+      .flatMap((building) => {
+        const buildingEntry: UnifiedSearchItem = {
+          slug: `map-${building.id}`,
           kind: 'location',
-          typeLabel,
-          title: location.name,
-          preview: `${building.name}${floorText}${notesText}`,
-          href: `/map?${new URLSearchParams({ building: building.id, location: location.id })}`,
-          categoryLabel,
-          headings: [
-            building.name,
-            building.shortLabel,
-            ...(location.keywords ?? []),
-          ],
+          typeLabel: 'Building',
+          title: building.name,
+          preview: isMain ? building.summary : `${ds.campus.name}${building.summary ? ` · ${building.summary}` : ''}`,
+          href: `/map?${new URLSearchParams({ ...campusParams, building: building.id })}`,
+          categoryLabel: isMain ? 'Building' : ds.campus.name,
+          headings: [building.shortLabel, ...campusKeywords],
         };
+
+        const collegeEntries: UnifiedSearchItem[] = (building.colleges ?? []).map((college) => ({
+          slug: `map-${building.id}-${college.id}`,
+          kind: 'location',
+          typeLabel: 'College',
+          title: college.name,
+          preview: `${campusTag}Located in ${building.name}`,
+          href: `/map?${new URLSearchParams({ ...campusParams, building: building.id, location: college.id })}`,
+          categoryLabel: isMain ? 'College' : ds.campus.name,
+          headings: [building.name, building.shortLabel, ...campusKeywords, ...(college.keywords ?? [])],
+        }));
+
+        const locationEntries: UnifiedSearchItem[] = building.locations.map((location) => {
+          const typeLabel = getLocationTypeLabel(location);
+          const categoryLabel = LOCATION_CATEGORY_LABELS[location.category];
+          const floorText = location.floor ? ` · ${location.floor}` : '';
+          const notesText = location.notes ? ` — ${location.notes}` : '';
+          return {
+            slug: `map-${building.id}-${location.id}`,
+            kind: 'location',
+            typeLabel,
+            title: location.name,
+            preview: `${campusTag}${building.name}${floorText}${notesText}`,
+            href: `/map?${new URLSearchParams({ ...campusParams, building: building.id, location: location.id })}`,
+            categoryLabel,
+            headings: [
+              building.name,
+              building.shortLabel,
+              ...campusKeywords,
+              ...(location.keywords ?? []),
+            ],
+          };
+        });
+
+        return [buildingEntry, ...collegeEntries, ...locationEntries];
       });
+  });
 
-      return [buildingEntry, ...collegeEntries, ...locationEntries];
-    });
+  const parks: UnifiedSearchItem[] = allMapDatasets.flatMap((ds) => {
+    const isMain = ds.campus.id === 'main';
+    return ds.parks.map((park) => ({
+      slug: `map-park-${ds.campus.id}-${park.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+      kind: 'location',
+      typeLabel: 'Park',
+      title: park.name,
+      preview: isMain ? 'Campus park & open area' : `${ds.campus.name} · park & open area`,
+      href:
+        isMain && park.name.toLowerCase().includes('lover')
+          ? '/map?area=lovers-lane'
+          : isMain
+            ? '/map'
+            : `/map?${new URLSearchParams({ campus: ds.campus.id })}`,
+      categoryLabel: 'Park',
+      headings: ['park', 'grounds', 'campus area', ...(isMain ? [] : [ds.campus.name, ds.campus.shortName])],
+    }));
+  });
 
-  const parks: UnifiedSearchItem[] = mapDataset.parks.map((park) => ({
-    slug: `map-park-${park.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
-    kind: 'location',
-    typeLabel: 'Park',
-    title: park.name,
-    preview: 'Campus park & open area',
-    href: park.name.toLowerCase().includes('lover') ? '/map?area=lovers-lane' : '/map',
-    categoryLabel: 'Park',
-    headings: ['park', 'grounds', 'campus area'],
-  }));
+  const directoryRecordTypeLabels: Record<string, string> = {
+    'student-organizations': 'Organization',
+    'student-governments': 'Student Government',
+    'student-publications': 'Publication',
+    'student-cultural-groups': 'Cultural Group',
+    'bulsu-programs-ay-2027-2028': 'Program',
+    'satellite-campus-offices': 'Office',
+  };
 
   const directories: UnifiedSearchItem[] = allDirectories.flatMap((dir) => {
+    const recordTypeLabel = directoryRecordTypeLabels[dir.slug] ?? 'Directory Entry';
     const collectionItem: UnifiedSearchItem = {
       slug: dir.slug,
       kind: 'directory',
@@ -131,14 +179,17 @@ export const GET: RequestHandler = async ({ platform, url }) => {
       preview: dir.description,
       href: `/directories/${dir.slug}`,
       categoryLabel: 'Directory',
-      headings: ['directory', 'organizations'],
+      headings:
+        dir.slug === 'student-organizations'
+          ? ['directory', 'organizations']
+          : ['directory'],
     };
     const recordItems: UnifiedSearchItem[] =
       'isCustom' in dir
         ? dir.records.map((rec) => ({
             slug: `${dir.slug}-${rec.id}`,
             kind: 'directory',
-            typeLabel: 'Directory',
+            typeLabel: recordTypeLabel,
             title: rec.name,
             preview: [rec.category, rec.details].filter(Boolean).join(' · ') || dir.title,
             href: `/directories/${dir.slug}?record=${encodeURIComponent(rec.id)}`,
@@ -149,7 +200,7 @@ export const GET: RequestHandler = async ({ platform, url }) => {
         ? dir.records.map((rec) => ({
             slug: `${dir.slug}-${rec.id}`,
             kind: 'directory',
-            typeLabel: 'Directory',
+            typeLabel: recordTypeLabel,
             title: rec.acronym ? `${rec.name} (${rec.acronym})` : rec.name,
             preview:
               rec.scope === 'university-wide'
@@ -170,9 +221,9 @@ export const GET: RequestHandler = async ({ platform, url }) => {
           ? dir.records.map((rec) => ({
               slug: `${dir.slug}-${rec.id}`,
               kind: 'directory',
-              typeLabel: 'Directory',
+              typeLabel: recordTypeLabel,
               title: rec.name,
-              preview: `${rec.campus}${rec.college ? ` · ${rec.college.abbr}` : ''} · ${rec.examType === 'board' ? 'Board' : 'Non-Board'} (${rec.minGwa})`,
+              preview: `${rec.campus}${rec.college ? ` · ${rec.college.abbr}` : ''} · ${rec.examType === 'board' ? 'Board' : 'Non-Board'}${rec.minGwa ? ` (${rec.minGwa})` : ''}`,
               href: `/directories/${dir.slug}?record=${encodeURIComponent(rec.id)}`,
               categoryLabel: dir.title,
               headings: [
@@ -184,7 +235,7 @@ export const GET: RequestHandler = async ({ platform, url }) => {
           : dir.records.map((rec) => ({
               slug: `${dir.slug}-${rec.id}`,
               kind: 'directory',
-              typeLabel: 'Directory',
+              typeLabel: recordTypeLabel,
               title: `${rec.name} (${rec.campus})`,
               preview: `${rec.location}${rec.phone ? ` · ${rec.phone}` : ''}`,
               href: `/directories/${dir.slug}?record=${encodeURIComponent(rec.id)}`,
@@ -200,7 +251,7 @@ export const GET: RequestHandler = async ({ platform, url }) => {
     return [collectionItem, ...recordItems];
   });
 
-  const items: UnifiedSearchItem[] = [...documents, ...directories, ...articles, ...events, ...locations, ...parks];
+  const items: UnifiedSearchItem[] = [...documents, ...directories, ...articles, ...events, ...campuses, ...locations, ...parks];
 
   return new Response(JSON.stringify(items), {
     headers: {
