@@ -130,6 +130,15 @@ describe('v1 Directories API (/api/v1/directories*)', () => {
     const schemaBody = (await schemaRes.json()) as ApiDirectorySchemaResponse;
     expect(schemaBody.slug).toBe('student-organizations');
     expect(schemaBody.schema.fields.length).toBeGreaterThan(0);
+
+    const sgRes = await getDirectory(makeEvent<Parameters<typeof getDirectory>[0]>('/api/v1/directories/student-governments?campus=Malolos', 'student-governments'));
+    expect(sgRes.status).toBe(200);
+    const sgBody = (await sgRes.json()) as ApiDirectoryDetail;
+    const sgKeys = sgBody.schema.fields.map((f) => f.key);
+    expect(sgKeys).toContain('campus');
+    expect(sgKeys).toContain('college');
+    expect(sgKeys.some((k) => /^column-[0-9a-f-]{36}$/i.test(k))).toBe(false);
+    expect(sgBody.entries.every((e) => e.campus === 'Malolos')).toBe(true);
   });
 
   test('returns 404 for unknown slug and 400 for invalid query parameters', async () => {
