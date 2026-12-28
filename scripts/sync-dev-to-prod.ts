@@ -86,7 +86,17 @@ async function main() {
   }
 
   const dev = createClient({ url: devUrl });
-  const prod = createClient({ url: prodUrl, authToken: prodToken });
+  const prod = createClient({
+    url: prodUrl,
+    authToken: prodToken,
+    fetch: (input, init) =>
+      fetch(input, {
+        ...init,
+        signal: init?.signal
+          ? AbortSignal.any([init.signal, AbortSignal.timeout(25000)])
+          : AbortSignal.timeout(25000),
+      }),
+  });
 
   try {
     const ddl = await dev.execute(`
@@ -140,6 +150,19 @@ async function main() {
       }
     }
 
+    async function prodWithRetry<T>(fn: () => Promise<T>): Promise<T> {
+      let lastErr: unknown;
+      for (let attempt = 1; attempt <= 5; attempt++) {
+        try {
+          return await fn();
+        } catch (err) {
+          lastErr = err;
+          if (attempt < 5) await new Promise((r) => setTimeout(r, attempt * 600));
+        }
+      }
+      throw lastErr;
+    }
+
     for (const table of tablesToSync) {
       const quoted = `"${table.replace(/"/g, '""')}"`;
       const countRes = await dev.execute(`SELECT count(*) AS n FROM ${quoted}`);
@@ -147,7 +170,7 @@ async function main() {
       let loaded = 0;
 
       // Read in small pages so sqld doesn't hit RESPONSE_TOO_LARGE on wide/embedding tables.
-      const readPageSize = 50;
+      const readPageSize = table === 'knowledge_chunks' ? 50 : 200;
       for (let offset = 0; offset < total; offset += readPageSize) {
         const { columns, rows } = await dev.execute({
           sql: `SELECT * FROM ${quoted} LIMIT ? OFFSET ?`,
@@ -159,12 +182,14 @@ async function main() {
         const placeholders = columns.map(() => '?').join(', ');
         const insertSql = `INSERT INTO ${quoted} (${colList}) VALUES (${placeholders})`;
 
-        await prod.batch(
-          rows.map((row) => ({
-            sql: insertSql,
-            args: columns.map((_, idx) => row[idx] ?? null),
-          })),
-          'write',
+        await prodWithRetry(() =>
+          prod.batch(
+            rows.map((row) => ({
+              sql: insertSql,
+              args: columns.map((_, idx) => row[idx] ?? null),
+            })),
+            'write',
+          ),
         );
         loaded += rows.length;
       }

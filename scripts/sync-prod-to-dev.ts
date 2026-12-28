@@ -140,29 +140,72 @@ async function main() {
       }
     }
 
+    async function readProdWithRetry(sql: string, args?: (string | number | null)[]) {
+      let lastErr: unknown;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          return await prod.execute(args ? { sql, args } : sql);
+        } catch (err) {
+          lastErr = err;
+          if (attempt < 3) await new Promise((r) => setTimeout(r, attempt * 400));
+        }
+      }
+      throw lastErr;
+    }
+
     for (const table of tablesToSync) {
       const quoted = `"${table.replace(/"/g, '""')}"`;
-      const { columns, rows } = await prod.execute(`SELECT * FROM ${quoted}`);
+      const countRes = await readProdWithRetry(`SELECT count(*) AS n FROM ${quoted}`);
+      const total = Number(countRes.rows[0]?.n ?? 0);
+      let loaded = 0;
+      let skippedOrphans = 0;
 
-      if (rows.length > 0 && columns.length > 0) {
+      const pageSize = 50;
+      for (let offset = 0; offset < total; offset += pageSize) {
+        const { columns, rows } = await readProdWithRetry(
+          `SELECT * FROM ${quoted} LIMIT ? OFFSET ?`,
+          [pageSize, offset],
+        );
+        if (rows.length === 0 || columns.length === 0) break;
+
         const colList = columns.map((c) => `"${c.replace(/"/g, '""')}"`).join(', ');
         const placeholders = columns.map(() => '?').join(', ');
         const insertSql = `INSERT INTO ${quoted} (${colList}) VALUES (${placeholders})`;
 
-        const chunkSize = 100;
-        for (let i = 0; i < rows.length; i += chunkSize) {
-          const slice = rows.slice(i, i + chunkSize);
+        try {
           await dev.batch(
-            slice.map((row) => ({
+            rows.map((row) => ({
               sql: insertSql,
               args: columns.map((_, idx) => row[idx] ?? null),
             })),
             'write',
           );
+        } catch (err) {
+          if (!(err instanceof Error) || !err.message.includes('FOREIGN KEY constraint failed')) {
+            throw err;
+          }
+          for (const row of rows) {
+            try {
+              await dev.execute({
+                sql: insertSql,
+                args: columns.map((_, idx) => row[idx] ?? null),
+              });
+            } catch (rowErr) {
+              if (rowErr instanceof Error && rowErr.message.includes('FOREIGN KEY constraint failed')) {
+                skippedOrphans++;
+                continue;
+              }
+              throw rowErr;
+            }
+          }
         }
+        loaded += rows.length;
+      }
+      if (skippedOrphans > 0) {
+        console.warn(`  ! ${table}: skipped ${skippedOrphans} orphan row(s) failing FK check in prod`);
       }
 
-      console.log(`  ${table}: ${rows.length} rows`);
+      console.log(`  ${table}: ${loaded - skippedOrphans} rows`);
     }
 
     // Restore triggers after data load so insert triggers don't duplicate/fail.

@@ -1,5 +1,19 @@
 import { z } from 'zod';
 import type { CategoryIcon } from '../data/categories';
+export {
+  CANONICAL_CAMPUSES,
+  CANONICAL_COLLEGES,
+  CANONICAL_TYPES,
+  STUDENT_DIRECTORY_SLUGS,
+  isCanonicalCampus,
+  isCanonicalCollege,
+  isCanonicalType,
+  normalizeCollegeString,
+  type CanonicalCampus,
+  type CanonicalCollege,
+  type CanonicalStudentType,
+  type StudentDirectorySlug,
+} from './student-directory-enums';
 
 export const DIRECTORY_SLUGS = ['student-organizations', 'bulsu-programs-ay-2027-2028', 'satellite-campus-offices'] as const;
 export type DirectorySlug = (typeof DIRECTORY_SLUGS)[number];
