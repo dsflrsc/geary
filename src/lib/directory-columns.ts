@@ -46,7 +46,30 @@ export const defaultColumns: DirectoryColumn[] = [
 export const catalogDefaults: Record<string, DirectoryColumn[]> = {
   'student-organizations': [
     { key: 'name', label: 'Organization', type: 'name', filter: false },
-    { key: 'group', label: 'Category / College', type: 'category-college', filter: true },
+    { key: 'campus', label: 'Campus', type: 'text', filter: true },
+    { key: 'type', label: 'Type', type: 'text', filter: true },
+    { key: 'category', label: 'Category', type: 'text', filter: true },
+    { key: 'college', label: 'College', type: 'text', filter: true },
+    { key: 'links', label: 'Links', type: 'links', filter: false },
+  ],
+  'student-governments': [
+    { key: 'name', label: 'Name', type: 'name', filter: false },
+    { key: 'campus', label: 'Campus', type: 'text', filter: true },
+    { key: 'college', label: 'College', type: 'text', filter: true },
+    { key: 'links', label: 'Links', type: 'links', filter: false },
+  ],
+  'student-publications': [
+    { key: 'name', label: 'Name', type: 'name', filter: false },
+    { key: 'campus', label: 'Campus', type: 'text', filter: true },
+    { key: 'type', label: 'Type', type: 'text', filter: true },
+    { key: 'college', label: 'College', type: 'text', filter: true },
+    { key: 'links', label: 'Links', type: 'links', filter: false },
+  ],
+  'student-cultural-groups': [
+    { key: 'name', label: 'Name', type: 'name', filter: false },
+    { key: 'campus', label: 'Campus', type: 'text', filter: true },
+    { key: 'type', label: 'Type', type: 'text', filter: true },
+    { key: 'category', label: 'Category', type: 'text', filter: true },
     { key: 'links', label: 'Links', type: 'links', filter: false },
   ],
   'bulsu-programs-ay-2027-2028': [

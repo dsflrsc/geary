@@ -545,7 +545,7 @@
       "acronym": "ADCORE",
       "scope": "college-based",
       "college": {
-        "name": "College of Fine Arts and Architecture",
+        "name": "College of Architecture and Fine Arts",
         "abbr": "CAFA"
       },
       "links": [
@@ -563,7 +563,7 @@
       "acronym": "ASAPhil, Inc.-BulSU",
       "scope": "college-based",
       "college": {
-        "name": "College of Fine Arts and Architecture",
+        "name": "College of Architecture and Fine Arts",
         "abbr": "CAFA"
       },
       "links": [
@@ -581,7 +581,7 @@
       "acronym": "CM",
       "scope": "college-based",
       "college": {
-        "name": "College of Fine Arts and Architecture",
+        "name": "College of Architecture and Fine Arts",
         "abbr": "CAFA"
       },
       "links": [
@@ -599,7 +599,7 @@
       "acronym": "CLAS-BSU",
       "scope": "college-based",
       "college": {
-        "name": "College of Fine Arts and Architecture",
+        "name": "College of Architecture and Fine Arts",
         "abbr": "CAFA"
       },
       "links": [
@@ -617,7 +617,7 @@
       "acronym": "HCS - BulSU Youth Chapter",
       "scope": "college-based",
       "college": {
-        "name": "College of Fine Arts and Architecture",
+        "name": "College of Architecture and Fine Arts",
         "abbr": "CAFA"
       },
       "links": [
@@ -635,7 +635,7 @@
       "acronym": "JrPIA-BULSU",
       "scope": "college-based",
       "college": {
-        "name": "College of Fine Arts and Architecture",
+        "name": "College of Architecture and Fine Arts",
         "abbr": "CAFA"
       },
       "links": [
@@ -653,7 +653,7 @@
       "acronym": "UAPSA-BulSU",
       "scope": "college-based",
       "college": {
-        "name": "College of Fine Arts and Architecture",
+        "name": "College of Architecture and Fine Arts",
         "abbr": "CAFA"
       },
       "links": [
@@ -1383,7 +1383,7 @@
       "scope": "college-based",
       "college": {
         "name": "College of Engineering",
-        "abbr": "COE"
+        "abbr": "CoE"
       },
       "links": [
         {
@@ -1401,7 +1401,7 @@
       "scope": "college-based",
       "college": {
         "name": "College of Engineering",
-        "abbr": "COE"
+        "abbr": "CoE"
       },
       "links": [
         {
@@ -1419,7 +1419,7 @@
       "scope": "college-based",
       "college": {
         "name": "College of Engineering",
-        "abbr": "COE"
+        "abbr": "CoE"
       },
       "links": [
         {
@@ -1437,7 +1437,7 @@
       "scope": "college-based",
       "college": {
         "name": "College of Engineering",
-        "abbr": "COE"
+        "abbr": "CoE"
       },
       "links": [
         {
@@ -1455,7 +1455,7 @@
       "scope": "college-based",
       "college": {
         "name": "College of Engineering",
-        "abbr": "COE"
+        "abbr": "CoE"
       },
       "links": [
         {
@@ -1473,7 +1473,7 @@
       "scope": "college-based",
       "college": {
         "name": "College of Engineering",
-        "abbr": "COE"
+        "abbr": "CoE"
       },
       "links": [
         {
@@ -1491,7 +1491,7 @@
       "scope": "college-based",
       "college": {
         "name": "College of Engineering",
-        "abbr": "COE"
+        "abbr": "CoE"
       },
       "links": [
         {
@@ -1509,7 +1509,7 @@
       "scope": "college-based",
       "college": {
         "name": "College of Engineering",
-        "abbr": "COE"
+        "abbr": "CoE"
       },
       "links": [
         {
@@ -1527,7 +1527,7 @@
       "scope": "college-based",
       "college": {
         "name": "College of Engineering",
-        "abbr": "COE"
+        "abbr": "CoE"
       },
       "links": [
         {
@@ -1545,7 +1545,7 @@
       "scope": "college-based",
       "college": {
         "name": "College of Engineering",
-        "abbr": "COE"
+        "abbr": "CoE"
       },
       "links": [
         {
@@ -1563,7 +1563,7 @@
       "scope": "college-based",
       "college": {
         "name": "College of Engineering",
-        "abbr": "COE"
+        "abbr": "CoE"
       },
       "links": [
         {
@@ -1688,7 +1688,7 @@
       "acronym": "ALPAS",
       "scope": "college-based",
       "college": {
-        "name": "College of Social Science and Philosophy",
+        "name": "College of Social Sciences and Philosophy",
         "abbr": "CSSP"
       },
       "links": [
@@ -1706,7 +1706,7 @@
       "acronym": "ALAB",
       "scope": "college-based",
       "college": {
-        "name": "College of Social Science and Philosophy",
+        "name": "College of Social Sciences and Philosophy",
         "abbr": "CSSP"
       },
       "links": [
@@ -1724,7 +1724,7 @@
       "acronym": "CPW-KALASAG",
       "scope": "college-based",
       "college": {
-        "name": "College of Social Science and Philosophy",
+        "name": "College of Social Sciences and Philosophy",
         "abbr": "CSSP"
       },
       "links": [
@@ -1742,7 +1742,7 @@
       "acronym": "CSSP Band",
       "scope": "college-based",
       "college": {
-        "name": "College of Social Science and Philosophy",
+        "name": "College of Social Sciences and Philosophy",
         "abbr": "CSSP"
       },
       "links": [
@@ -1760,7 +1760,7 @@
       "acronym": "SAΨK",
       "scope": "college-based",
       "college": {
-        "name": "College of Social Science and Philosophy",
+        "name": "College of Social Sciences and Philosophy",
         "abbr": "CSSP"
       },
       "links": [
@@ -1778,7 +1778,7 @@
       "acronym": "USWAG",
       "scope": "college-based",
       "college": {
-        "name": "College of Social Science and Philosophy",
+        "name": "College of Social Sciences and Philosophy",
         "abbr": "CSSP"
       },
       "links": [
