@@ -272,12 +272,11 @@
   <div
     role="group"
     aria-label="Map attribution"
-    class="pointer-events-auto absolute inset-x-3 z-10 flex items-center justify-between gap-1 rounded-xl border border-border-subtle bg-surface-card px-2 text-xs text-ink-primary shadow-md lg:hidden"
-    style:bottom={`calc(${COLLAPSED_HEIGHT_PX}px + 0.5rem)`}
+    class="pointer-events-auto absolute left-3 bottom-29 z-10 flex w-fit max-w-[calc(100%-4.5rem)] items-center justify-between gap-1 rounded-xl border border-border-subtle bg-surface-card px-2 text-xs text-ink-primary shadow-md lg:hidden"
     style:height={`${ATTRIBUTION_HEIGHT_PX}px`}
     out:fly={{ y: 4, duration: reducedMotion ? 0 : 200 }}
   >
-    <div class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-x-2">
+    <div class="flex min-w-0 flex-wrap items-center justify-start gap-x-2">
       {@render attributionLinks()}
     </div>
     <button

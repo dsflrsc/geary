@@ -484,9 +484,7 @@
   </div>
 
   <div
-    class={`pointer-events-none absolute right-3 z-10 flex flex-col items-center gap-2 max-lg:motion-safe:transition-[bottom] max-lg:motion-safe:duration-200 max-lg:motion-safe:ease-out lg:right-4 lg:bottom-16 ${
-      attributionDismissed ? 'bottom-29' : 'bottom-41'
-    }`}
+    class="pointer-events-none absolute right-3 bottom-29 z-10 flex flex-col items-center gap-2 lg:right-4 lg:bottom-16"
   >
     <div
       role="img"
