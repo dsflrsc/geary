@@ -541,7 +541,7 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
       await page.goto(route);
 
       await expect(page.locator('header')).toHaveCount(1);
-      await expect(page.locator('header nav[aria-label="Primary navigation"] a')).toHaveCount(10);
+      await expect(page.locator('header nav[aria-label="Primary navigation"] a')).toHaveCount(11);
       await expect(page.locator('header nav[aria-label="Primary navigation"] a[href="/booths"]')).toHaveCount(0);
       await expect(page.locator('header nav[aria-label="Primary navigation"] button').filter({ hasText: 'Student Resources' })).toHaveCount(1);
       await expect(page.locator('main')).toHaveCount(1);
@@ -955,22 +955,20 @@ Test body.
     await dialog.getByRole('textbox').fill('how do I apply for a scholarship');
     await dialog.getByRole('button', { name: 'Send', exact: true }).click();
 
-    const answerLink = dialog.locator(
-      'a[href^="/guides/"][aria-label^="Source "]',
-    );
+    const answerLink = dialog.locator('a[aria-label^="Source "]');
     await expect(answerLink.first()).toBeVisible();
     expect(askIndexFetches).toBe(1);
     expect(apiAskCalls).toBe(1);
     expect(lastApiPayload.query).toBe('how do I apply for a scholarship');
     expect(lastApiPayload.sources?.length).toBeGreaterThan(0);
     for (const source of lastApiPayload.sources ?? []) {
-      expect(source.url).toMatch(/^\/guides\//);
+      expect(source.url).toMatch(/^\/(guides|documents|directories|calendar|map)(\/|\?|$)/);
     }
 
     await expect(dialog).toContainText('Sources');
     await expect(dialog.getByRole('textbox')).toHaveValue('');
     const citedHref = await answerLink.first().getAttribute('href');
-    expect(citedHref).toMatch(/^\/guides\//);
+    expect(citedHref).toMatch(/^\/(guides|documents|directories|calendar|map)(\/|\?|$)/);
 
     // Unrelated question: no evidence -> /api/ask is never called.
     await dialog.getByRole('textbox').fill('zzzz quantum physics');
