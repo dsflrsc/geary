@@ -35,6 +35,7 @@
     if (pathname === '/guides' || pathname.startsWith('/guides/') || pathname === '/articles' || pathname.startsWith('/articles/')) return 'articles';
     if (pathname === '/documents' || pathname.startsWith('/documents/')) return 'documents';
     if (pathname === '/directories' || pathname.startsWith('/directories/')) return 'directories';
+    if (pathname === '/find-your-community') return 'find-your-community';
     if (pathname === '/calendar') return 'calendar';
     if (pathname === '/map') return 'map';
     if (pathname === '/booths') return 'booths';
@@ -122,7 +123,7 @@
   </main>
 
   {#if !hideFooter && !hideChrome}
-    {#if ASK_GEARY_ENABLED}
+    {#if ASK_GEARY_ENABLED && pathname !== '/find-your-community'}
       {#await import('#lib/components/AskPanel.svelte') then { default: AskPanel }}
         <AskPanel />
       {/await}

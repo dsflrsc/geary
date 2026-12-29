@@ -17,7 +17,7 @@
       "name": "Bulacan State University - Microsoft Student Community",
       "acronym": "BulSU MSC",
       "scope": "university-wide",
-      "category": "Academic",
+      "category": "Computing and IT",
       "links": [
         {
           "label": "Facebook",
@@ -32,7 +32,7 @@
       "name": "Bulacan State University Television",
       "acronym": "BulSU TV",
       "scope": "university-wide",
-      "category": "Academic",
+      "category": "Media, Film, and Communication",
       "links": [
         {
           "label": "Facebook",
@@ -47,7 +47,7 @@
       "name": "BulSU Advertising Guild",
       "acronym": "AdGuild",
       "scope": "university-wide",
-      "category": "Academic",
+      "category": "Architecture, Design, and Fine Arts",
       "links": [
         {
           "label": "Facebook",
@@ -62,7 +62,7 @@
       "name": "BulSU Cinephilia",
       "acronym": "BC",
       "scope": "university-wide",
-      "category": "Academic",
+      "category": "Media, Film, and Communication",
       "links": [
         {
           "label": "Facebook",
@@ -77,7 +77,7 @@
       "name": "Chamber of Young Business Leaders - BulSU Junior Marketing Association",
       "acronym": "CYBL-BulSU JMA",
       "scope": "university-wide",
-      "category": "Academic",
+      "category": "Business, Finance, and Marketing",
       "links": [
         {
           "label": "Facebook",
@@ -92,7 +92,7 @@
       "name": "Computer Science Society",
       "acronym": "CompSciety",
       "scope": "university-wide",
-      "category": "Academic",
+      "category": "Computing and IT",
       "links": [
         {
           "label": "Facebook",
@@ -107,7 +107,7 @@
       "name": "Entrepreneurial Action Us - Bulacan State University Chapter",
       "acronym": "ENACTUS BulSU Chapter",
       "scope": "university-wide",
-      "category": "Academic",
+      "category": "Business, Finance, and Marketing",
       "links": [],
       "aliases": []
     },
@@ -116,7 +116,7 @@
       "name": "Hult Prize at Bulacan State University",
       "acronym": "Hult Prize BulSU",
       "scope": "university-wide",
-      "category": "Academic",
+      "category": "Business, Finance, and Marketing",
       "links": [
         {
           "label": "Facebook",
@@ -131,7 +131,7 @@
       "name": "Junior Academic Research Enthusiast Society - Bulacan State University",
       "acronym": "JARES",
       "scope": "university-wide",
-      "category": "Academic",
+      "category": "Science and Mathematics",
       "links": [
         {
           "label": "Facebook",
@@ -146,7 +146,7 @@
       "name": "Mergence of Innovative and Nurtured DOST Scholars",
       "acronym": "MINDS",
       "scope": "university-wide",
-      "category": "Academic",
+      "category": "Science and Mathematics",
       "links": [
         {
           "label": "Facebook",
@@ -175,7 +175,7 @@
       "id": "alpha-phi-omega-a-epsilon-kappa-chapter",
       "name": "Alpha Phi Omega (AΦΩ) Epsilon Kappa Chapter",
       "scope": "university-wide",
-      "category": "Fraternities",
+      "category": "Fraternities and Sororities",
       "links": [],
       "aliases": []
     },
@@ -183,7 +183,7 @@
       "id": "alpha-sigma-phi-beta-chi-chapter-bulsu",
       "name": "Alpha Sigma Phi - Beta Chi Chapter, BulSU",
       "scope": "university-wide",
-      "category": "Fraternities",
+      "category": "Fraternities and Sororities",
       "links": [
         {
           "label": "Facebook",
@@ -198,7 +198,7 @@
       "name": "Omega Rho Omicron",
       "acronym": "ORO",
       "scope": "university-wide",
-      "category": "Fraternities",
+      "category": "Fraternities and Sororities",
       "links": [
         {
           "label": "Facebook",
@@ -213,7 +213,7 @@
       "name": "BulSU - The Otaku Philippines",
       "acronym": "BulSU-TOP",
       "scope": "university-wide",
-      "category": "Lifestyle",
+      "category": "Gaming, Hobbies, and Fandom",
       "links": [
         {
           "label": "Facebook",
@@ -228,7 +228,7 @@
       "name": "Rock Our Music Association of the Students in the University",
       "acronym": "ROMASU",
       "scope": "university-wide",
-      "category": "Lifestyle",
+      "category": "Music and Bands",
       "links": [
         {
           "label": "Facebook",
@@ -258,7 +258,7 @@
       "name": "Bulacan State University Association of Peer Facilitators and Advocates of Mental Health",
       "acronym": "BulSU A-PFAM",
       "scope": "university-wide",
-      "category": "Socio-civic",
+      "category": "Mental Health and Wellness",
       "links": [
         {
           "label": "Facebook",
@@ -529,7 +529,7 @@
       "name": "League of Sports and Fitness Ambassadors",
       "acronym": "LSFA",
       "scope": "university-wide",
-      "category": "Sports and fitness",
+      "category": "Sports, Fitness, and Esports",
       "links": [
         {
           "label": "Facebook",
@@ -555,7 +555,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Architecture, Design, and Fine Arts"
     },
     {
       "id": "asaphil-inc-bulsu",
@@ -573,7 +574,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Architecture, Design, and Fine Arts"
     },
     {
       "id": "cm",
@@ -591,7 +593,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Dance and Performing Arts"
     },
     {
       "id": "clas-bsu",
@@ -609,7 +612,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Architecture, Design, and Fine Arts"
     },
     {
       "id": "hcs-bulsu-youth-chapter",
@@ -627,7 +631,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Socio-civic"
     },
     {
       "id": "jrpia-bulsu",
@@ -645,7 +650,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Architecture, Design, and Fine Arts"
     },
     {
       "id": "uapsa-bulsu",
@@ -663,7 +669,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Architecture, Design, and Fine Arts"
     },
     {
       "id": "calibrated",
@@ -674,7 +681,8 @@
         "abbr": "CAL"
       },
       "links": [],
-      "aliases": []
+      "aliases": [],
+      "category": "Music and Bands"
     },
     {
       "id": "cmh",
@@ -692,7 +700,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Media, Film, and Communication"
     },
     {
       "id": "pages",
@@ -710,7 +719,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Humanities, Law, and Social Sciences"
     },
     {
       "id": "journsoc",
@@ -728,7 +738,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Media, Film, and Communication"
     },
     {
       "id": "sse",
@@ -746,7 +757,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Dance and Performing Arts"
     },
     {
       "id": "jeo-bulsu-main",
@@ -764,7 +776,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Business, Finance, and Marketing"
     },
     {
       "id": "jfinex-bulsu",
@@ -782,7 +795,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Business, Finance, and Marketing"
     },
     {
       "id": "jpia-bulsu",
@@ -800,7 +814,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Business, Finance, and Marketing"
     },
     {
       "id": "sye",
@@ -818,7 +833,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Business, Finance, and Marketing"
     },
     {
       "id": "the-magnates-band",
@@ -835,7 +851,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Music and Bands"
     },
     {
       "id": "bulsu-ccje-rcyc",
@@ -853,7 +870,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Socio-civic"
     },
     {
       "id": "css",
@@ -871,7 +889,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Humanities, Law, and Social Sciences"
     },
     {
       "id": "lms",
@@ -889,7 +908,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Humanities, Law, and Social Sciences"
     },
     {
       "id": "aws-sbg-bulsu",
@@ -907,7 +927,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Computing and IT"
     },
     {
       "id": "bliss",
@@ -925,7 +946,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Computing and IT"
     },
     {
       "id": "frx",
@@ -943,7 +965,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Dance and Performing Arts"
     },
     {
       "id": "is3",
@@ -961,7 +984,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Computing and IT"
     },
     {
       "id": "swits",
@@ -979,7 +1003,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Computing and IT"
     },
     {
       "id": "tpl",
@@ -997,7 +1022,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Computing and IT"
     },
     {
       "id": "aats",
@@ -1015,7 +1041,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Engineering and Industrial Technology"
     },
     {
       "id": "cit-band",
@@ -1032,7 +1059,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Music and Bands"
     },
     {
       "id": "cads",
@@ -1050,7 +1078,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Engineering and Industrial Technology"
     },
     {
       "id": "cit-creativ",
@@ -1068,7 +1097,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Engineering and Industrial Technology"
     },
     {
       "id": "ffts",
@@ -1086,7 +1116,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Science and Mathematics"
     },
     {
       "id": "fufas",
@@ -1104,7 +1135,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Engineering and Industrial Technology"
     },
     {
       "id": "smts",
@@ -1122,7 +1154,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Engineering and Industrial Technology"
     },
     {
       "id": "spice",
@@ -1140,7 +1173,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Engineering and Industrial Technology"
     },
     {
       "id": "to",
@@ -1158,7 +1192,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Engineering and Industrial Technology"
     },
     {
       "id": "teecs",
@@ -1176,7 +1211,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Engineering and Industrial Technology"
     },
     {
       "id": "best",
@@ -1194,7 +1230,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Hospitality, Tourism, and Culinary"
     },
     {
       "id": "charms",
@@ -1212,7 +1249,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Hospitality, Tourism, and Culinary"
     },
     {
       "id": "chtm-tigers-crew",
@@ -1230,7 +1268,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Dance and Performing Arts"
     },
     {
       "id": "fast",
@@ -1248,7 +1287,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Hospitality, Tourism, and Culinary"
     },
     {
       "id": "tara",
@@ -1266,7 +1306,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Music and Bands"
     },
     {
       "id": "con-rcyc",
@@ -1284,7 +1325,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Socio-civic"
     },
     {
       "id": "cortex",
@@ -1302,7 +1344,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Health and Allied Sciences"
     },
     {
       "id": "ks",
@@ -1320,7 +1363,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Health and Allied Sciences"
     },
     {
       "id": "lungs",
@@ -1338,7 +1382,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Music and Bands"
     },
     {
       "id": "pmas",
@@ -1356,7 +1401,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Dance and Performing Arts"
     },
     {
       "id": "uh",
@@ -1374,7 +1420,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Socio-civic"
     },
     {
       "id": "aeysi-bulsu",
@@ -1392,7 +1439,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Engineering and Industrial Technology"
     },
     {
       "id": "aimees",
@@ -1410,7 +1458,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Engineering and Industrial Technology"
     },
     {
       "id": "icpepse-bulsu-main",
@@ -1428,7 +1477,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Engineering and Industrial Technology"
     },
     {
       "id": "iecep-bulsu-sc",
@@ -1446,7 +1496,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Engineering and Industrial Technology"
     },
     {
       "id": "iiee-bulsu-sc",
@@ -1464,7 +1515,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Engineering and Industrial Technology"
     },
     {
       "id": "ieee-bulsu-sb",
@@ -1482,7 +1534,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Engineering and Industrial Technology"
     },
     {
       "id": "isie-bulsu",
@@ -1500,7 +1553,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Engineering and Industrial Technology"
     },
     {
       "id": "pice-bulsu-sc",
@@ -1518,7 +1572,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Engineering and Industrial Technology"
     },
     {
       "id": "psme-bulsu-sc",
@@ -1536,7 +1591,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Engineering and Industrial Technology"
     },
     {
       "id": "sme-bulsu-sc",
@@ -1554,7 +1610,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Engineering and Industrial Technology"
     },
     {
       "id": "volcomm",
@@ -1572,7 +1629,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Socio-civic"
     },
     {
       "id": "biosoc",
@@ -1590,7 +1648,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Science and Mathematics"
     },
     {
       "id": "cs-band",
@@ -1608,7 +1667,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Music and Bands"
     },
     {
       "id": "envisoc",
@@ -1626,7 +1686,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Environmental"
     },
     {
       "id": "mathsoc",
@@ -1644,7 +1705,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Science and Mathematics"
     },
     {
       "id": "mlsss",
@@ -1662,7 +1724,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Health and Allied Sciences"
     },
     {
       "id": "paft-bulsu-chapter",
@@ -1680,7 +1743,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Science and Mathematics"
     },
     {
       "id": "alpas",
@@ -1698,7 +1762,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Humanities, Law, and Social Sciences"
     },
     {
       "id": "alab",
@@ -1716,7 +1781,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Socio-civic"
     },
     {
       "id": "cpw-kalasag",
@@ -1734,7 +1800,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Mental Health and Wellness"
     },
     {
       "id": "cssp-band",
@@ -1752,7 +1819,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Music and Bands"
     },
     {
       "id": "sak",
@@ -1770,7 +1838,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Humanities, Law, and Social Sciences"
     },
     {
       "id": "uswag",
@@ -1788,7 +1857,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Socio-civic"
     },
     {
       "id": "aeces",
@@ -1806,7 +1876,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Education and Teaching"
     },
     {
       "id": "asm",
@@ -1824,7 +1895,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Education and Teaching"
     },
     {
       "id": "bulsu-cpted-rcyc",
@@ -1842,7 +1914,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Socio-civic"
     },
     {
       "id": "kapimapa",
@@ -1860,7 +1933,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Education and Teaching"
     },
     {
       "id": "morfeme",
@@ -1878,7 +1952,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Education and Teaching"
     },
     {
       "id": "mms",
@@ -1896,7 +1971,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Education and Teaching"
     },
     {
       "id": "samahan",
@@ -1914,7 +1990,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Socio-civic"
     },
     {
       "id": "samafil",
@@ -1932,7 +2009,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Education and Teaching"
     },
     {
       "id": "seeds",
@@ -1950,7 +2028,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Education and Teaching"
     },
     {
       "id": "smmes",
@@ -1968,7 +2047,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Education and Teaching"
     },
     {
       "id": "sotles",
@@ -1986,7 +2066,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Education and Teaching"
     },
     {
       "id": "univedcom",
@@ -2004,7 +2085,8 @@
           "kind": "facebook"
         }
       ],
-      "aliases": []
+      "aliases": [],
+      "category": "Education and Teaching"
     }
   ]
 }

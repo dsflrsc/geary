@@ -75,11 +75,17 @@ describe('Directories content model and helpers', () => {
     const cict = filterStudentOrgs(orgs.records, { scope: 'college-based', college: 'CICT' });
     expect(cict.length).toBe(6);
 
-    const academic = filterStudentOrgs(orgs.records, {
+    const biz = filterStudentOrgs(orgs.records, {
+      scope: 'university-wide',
+      category: 'Business, Finance, and Marketing',
+    });
+    expect(biz.length).toBe(3);
+
+    const legacyAcademic = filterStudentOrgs(orgs.records, {
       scope: 'university-wide',
       category: 'Academic',
     });
-    expect(academic.length).toBe(10);
+    expect(legacyAcademic.length).toBe(0);
 
     const sortedAsc = filterStudentOrgs(cict, { sort: 'name-asc' });
     expect(sortedAsc[0]?.name.localeCompare(sortedAsc[sortedAsc.length - 1]!.name)).toBeLessThan(0);

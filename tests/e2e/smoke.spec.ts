@@ -541,7 +541,7 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
       await page.goto(route);
 
       await expect(page.locator('header')).toHaveCount(1);
-      await expect(page.locator('header nav[aria-label="Primary navigation"] a')).toHaveCount(10);
+      await expect(page.locator('header nav[aria-label="Primary navigation"] a')).toHaveCount(11);
       await expect(page.locator('header nav[aria-label="Primary navigation"] a[href="/booths"]')).toHaveCount(0);
       await expect(page.locator('header nav[aria-label="Primary navigation"] button').filter({ hasText: 'Student Resources' })).toHaveCount(1);
       await expect(page.locator('main')).toHaveCount(1);
@@ -917,18 +917,35 @@ Test body.
     }
   });
 
-  test('TC-E2E-09: ask widget retrieves evidence locally and cites sources', async ({
+  test('TC-E2E-09: ask widget retrieves evidence from /api/ask and cites sources', async ({
     page,
   }) => {
     test.skip(!ASK_GEARY_ENABLED, 'Ask Geary is temporarily disabled.');
-    let askIndexFetches = 0;
     let apiAskCalls = 0;
-    let lastApiPayload: { query?: string; sources?: Array<{ url?: string }> } = {};
+    let lastApiPayload: { query?: string; stream?: boolean; history?: unknown[] } = {};
+    const mockSources = [
+      {
+        n: 1,
+        slug: 'scholarships-guide',
+        title: 'Scholarships Guide',
+        url: '/guides/scholarships-guide',
+        categoryLabel: 'Financial Aid',
+        updatedDate: '2026-12-01',
+        excerpt: 'Apply through the scholarship portal.',
+        text: 'Apply through the online admissions portal.',
+      },
+      {
+        n: 2,
+        slug: 'certificate-of-registration',
+        title: 'Certificate of Registration',
+        url: '/documents/certificate-of-registration',
+        categoryLabel: 'Documents',
+        updatedDate: '2026-12-01',
+        excerpt: 'Prepare your COR.',
+        text: 'Prepare your Certificate of Registration.',
+      },
+    ];
 
-    await page.route('**/ask-index.json', async (route) => {
-      askIndexFetches += 1;
-      await route.continue();
-    });
     await page.route('**/api/ask', async (route) => {
       apiAskCalls += 1;
       lastApiPayload = route.request().postDataJSON() as typeof lastApiPayload;
@@ -936,6 +953,8 @@ Test body.
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
+          intent: 'search',
+          sources: mockSources,
           answer:
             'Apply through the online admissions portal [1] after preparing documents [2].',
         }),
@@ -955,41 +974,26 @@ Test body.
     await dialog.getByRole('textbox').fill('how do I apply for a scholarship');
     await dialog.getByRole('button', { name: 'Send', exact: true }).click();
 
-    const answerLink = dialog.locator(
-      'a[href^="/guides/"][aria-label^="Source "]',
-    );
+    const answerLink = dialog.locator('a[data-citation][aria-label^="Source "]');
     await expect(answerLink.first()).toBeVisible();
-    expect(askIndexFetches).toBe(1);
     expect(apiAskCalls).toBe(1);
     expect(lastApiPayload.query).toBe('how do I apply for a scholarship');
-    expect(lastApiPayload.sources?.length).toBeGreaterThan(0);
-    for (const source of lastApiPayload.sources ?? []) {
-      expect(source.url).toMatch(/^\/guides\//);
-    }
 
     await expect(dialog).toContainText('Sources');
     await expect(dialog.getByRole('textbox')).toHaveValue('');
     const citedHref = await answerLink.first().getAttribute('href');
-    expect(citedHref).toMatch(/^\/guides\//);
+    expect(citedHref).toBe('/guides/scholarships-guide');
 
-    // Unrelated question: no evidence -> /api/ask is never called.
-    await dialog.getByRole('textbox').fill('zzzz quantum physics');
-    await dialog.getByRole('button', { name: 'Send', exact: true }).click();
-    await expect(dialog).toContainText(
-      "Sorry, I don't know that yet. Please ask me another question.",
-    );
-    expect(apiAskCalls).toBe(1);
-
-    // NOT_COVERED from the endpoint shows the same fallback message.
+    // NOT_COVERED from the endpoint shows the fallback message.
     await page.unroute('**/api/ask');
     await page.route('**/api/ask', async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ answer: 'NOT_COVERED' }),
+        body: JSON.stringify({ intent: 'search', sources: [], answer: 'NOT_COVERED' }),
       });
     });
-    await dialog.getByRole('textbox').fill('how do I apply for a scholarship');
+    await dialog.getByRole('textbox').fill('zzzz quantum physics');
     await dialog.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(dialog).toContainText(
       "Sorry, I don't know that yet. Please ask me another question.",
