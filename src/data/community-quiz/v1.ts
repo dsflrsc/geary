@@ -338,20 +338,84 @@ export interface DirectoryEntryRaw {
   links?: ApiContactMap | null;
 }
 
+export interface ProgramEntryRaw {
+  id: string;
+  name: string;
+  campus?: string | null;
+  group?: string | null;
+}
+
 export interface CommunityDirectoriesData {
   organizations: DirectoryEntryRaw[];
   cultural: DirectoryEntryRaw[];
   publications: DirectoryEntryRaw[];
   governments: DirectoryEntryRaw[];
+  programs?: ProgramEntryRaw[];
   lastUpdated: string | null;
 }
 
 export interface QuizState {
   campus: CanonicalCampus | '';
   college: string; // canonical college name OR 'undecided' OR ''
+  program?: string; // program name OR ''
   s1: Partial<Record<BranchId, AnswerValue>>;
   s2: Record<string, AnswerValue>;
   scopePreference: ScopePreference;
+}
+
+const PROGRAM_CAMPUS_MAP: Readonly<Record<string, string>> = {
+  'Main Campus': 'Malolos',
+  'Bustos Campus': 'Bustos',
+  'Hagonoy Campus': 'Hagonoy',
+  'Meneses Campus': 'Meneses',
+  'San Rafael Campus': 'San Rafael',
+  'Sarmiento Campus': 'Sarmiento',
+};
+
+function extractAbbr(college: string): string {
+  const m = /\(([^)]+)\)/.exec(college);
+  return m ? m[1]!.toLowerCase() : '';
+}
+
+export function getProgramsForSelection(
+  programs: readonly ProgramEntryRaw[] | undefined,
+  campus: string,
+  college: string,
+): ProgramEntryRaw[] {
+  if (!programs || programs.length === 0 || !campus) return [];
+  const targetCampus = PROGRAM_CAMPUS_MAP[campus] ?? campus.replace(/\s+Campus$/i, '');
+  const byCampus = programs.filter(
+    (p) => (p.campus ?? '').trim().toLowerCase() === targetCampus.toLowerCase(),
+  );
+  if (campus === 'Main Campus') {
+    if (!college || college === UNDECIDED_COLLEGE) return [];
+    const targetAbbr = extractAbbr(college);
+    if (!targetAbbr) return [];
+    return byCampus.filter((p) => extractAbbr(p.group ?? '') === targetAbbr);
+  }
+  return byCampus;
+}
+
+const PROGRAM_STOP_WORDS = new Set([
+  'bs', 'ba', 'be', 'b', 'bm', 'blis', 'bachelor', 'of', 'in', 'and', 'the', 'major', 'minor', 'with',
+  'science', 'arts', 'education', 'studies', 'technology', 'management', 'engineering', 'administration',
+]);
+
+function extractProgramTokens(programName: string): string[] {
+  return programName
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((t) => t.length >= 3 && !PROGRAM_STOP_WORDS.has(t));
+}
+
+function programMatchScore(entry: DirectoryEntryRaw, programName: string): number {
+  if (!programName) return 0;
+  const tokens = extractProgramTokens(programName);
+  if (tokens.length === 0) return 0;
+  const hay = `${entry.name} ${entry.subtitle ?? ''} ${entry.category ?? ''}`.toLowerCase();
+  const hits = tokens.filter((t) => hay.includes(t)).length;
+  return hits > 0 ? Math.min(4, hits * 2) : 0;
 }
 
 export function getTopBranches(s1: Partial<Record<BranchId, AnswerValue>>): BranchId[] {
@@ -416,8 +480,7 @@ export function isEligibleEntry(
     return true;
   }
 
-  // Satellite campus: only exact campus match or University-wide
-  if (entryType === 'University-wide') return true;
+  // Satellite campus: only exact campus match (exclude Main Campus / University-wide entries)
   return entryCampus === campus;
 }
 
@@ -548,13 +611,17 @@ export function computeQuizResults(
     if (!isEligibleEntry(entry, campus, college)) continue;
     const cat = entry.category ?? '';
     const base = orgCatScore.get(cat) ?? 0;
-    if (base <= 0) continue;
+    const progBonus = programMatchScore(entry, state.program ?? '');
+    if (base <= 0 && progBonus <= 0) continue;
     const bonus = scopeBonus(entry);
     const collegeMatch = college && college !== UNDECIDED_COLLEGE && entry.college === college ? 2 : 0;
-    const reason = collegeMatch
-      ? `Matches your ${cat.toLowerCase()} interest and college`
-      : `Matches your interest in ${cat}`;
-    matches.push(toMatchItem('organizations', entry, base + bonus + collegeMatch, reason));
+    const reason =
+      progBonus > 0
+        ? `Matches your program (${state.program})`
+        : collegeMatch
+          ? `Matches your ${cat.toLowerCase()} interest and college`
+          : `Matches your interest in ${cat}`;
+    matches.push(toMatchItem('organizations', entry, base + bonus + collegeMatch + progBonus, reason));
   }
 
   for (const entry of data.cultural) {
@@ -631,6 +698,7 @@ export function encodeQuizState(state: QuizState): string {
   params.set('v', String(QUIZ_VERSION));
   if (state.campus) params.set('c', state.campus);
   if (state.campus === 'Main Campus' && state.college) params.set('col', state.college);
+  if (state.program) params.set('p', state.program);
   const s1Str = (['A', 'B', 'C', 'D', 'E', 'F'] as BranchId[])
     .map((b) => String(state.s1[b] ?? 0))
     .join('');
@@ -650,7 +718,7 @@ export type DecodeResult =
   | { kind: 'ok'; state: QuizState };
 
 export function decodeQuizState(params: Pick<URLSearchParams, 'has' | 'get'>): DecodeResult {
-  const hasQuizParams = ['v', 'c', 'col', 's1', 's2', 'sp'].some((k) => params.has(k));
+  const hasQuizParams = ['v', 'c', 'col', 'p', 's1', 's2', 'sp'].some((k) => params.has(k));
   if (!hasQuizParams) return { kind: 'empty' };
 
   const v = params.get('v');
@@ -693,8 +761,10 @@ export function decodeQuizState(params: Pick<URLSearchParams, 'has' | 'get'>): D
   const scopePreference: ScopePreference =
     spRaw === 'college-based' || spRaw === 'university-wide' ? spRaw : 'none';
 
+  const program = params.get('p') ?? '';
+
   return {
     kind: 'ok',
-    state: { campus, college, s1, s2, scopePreference },
+    state: { campus, college, program, s1, s2, scopePreference },
   };
 }

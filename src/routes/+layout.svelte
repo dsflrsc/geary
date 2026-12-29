@@ -123,7 +123,7 @@
   </main>
 
   {#if !hideFooter && !hideChrome}
-    {#if ASK_GEARY_ENABLED}
+    {#if ASK_GEARY_ENABLED && pathname !== '/find-your-community'}
       {#await import('#lib/components/AskPanel.svelte') then { default: AskPanel }}
         <AskPanel />
       {/await}

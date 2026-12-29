@@ -7,6 +7,7 @@ import {
   computeQuizResults,
   decodeQuizState,
   encodeQuizState,
+  getProgramsForSelection,
   getStage2Questions,
   getTopBranches,
   type CommunityDirectoriesData,
@@ -21,7 +22,8 @@ const mockData: CommunityDirectoriesData = {
   organizations: [
     {
       id: 'swits',
-      name: 'SWITS',
+      name: 'Society for the Welfare of Information Technology Students',
+      subtitle: 'SWITS',
       campus: 'Main Campus',
       college: CICT,
       type: 'College-based',
@@ -240,5 +242,53 @@ describe('Find Your Community quiz (v1)', () => {
       receivedVersion: null,
     });
     expect(decodeQuizState(new URLSearchParams(''))).toEqual({ kind: 'empty' });
+  });
+
+  test('satellite campuses exclude University-wide entries and only return exact campus matches', () => {
+    const state: QuizState = {
+      campus: 'Bustos Campus',
+      college: '',
+      s1: { A: 2, B: 2, C: 2, D: 2, E: 2, F: 2 },
+      s2: { C1: 2, B1: 2, D2: 2 },
+      scopePreference: 'none',
+    };
+    const res = computeQuizResults(mockData, state);
+    const ids = res.matches.map((m) => m.id);
+
+    expect(ids).toContain('asics-bustos');
+    expect(ids).toContain('forerunner');
+    expect(ids).toContain('bustos-lsc');
+
+    expect(ids).not.toContain('bulsu-msc');
+    expect(ids).not.toContain('pacesetter');
+    expect(ids).not.toContain('entablado');
+    expect(ids).not.toContain('saring-himig');
+    expect(ids).not.toContain('swits');
+  });
+
+  test('filters programs by campus/college and boosts program-matched organizations', () => {
+    const programs = [
+      { id: 'mal-it', name: 'BS Information Technology', campus: 'Malolos', group: 'College of Information & Communications Technology (CICT)' },
+      { id: 'mal-ce', name: 'BS Civil Engineering', campus: 'Malolos', group: 'College of Engineering (COE)' },
+      { id: 'bus-it', name: 'BS Information Technology', campus: 'Bustos', group: 'College of Information & Communications Technology (CICT)' },
+    ];
+
+    expect(getProgramsForSelection(programs, 'Main Campus', CICT).map((p) => p.id)).toEqual(['mal-it']);
+    expect(getProgramsForSelection(programs, 'Main Campus', UNDECIDED_COLLEGE)).toEqual([]);
+    expect(getProgramsForSelection(programs, 'Bustos Campus', '').map((p) => p.id)).toEqual(['bus-it']);
+
+    const res = computeQuizResults(
+      { ...mockData, programs },
+      {
+        campus: 'Main Campus',
+        college: CICT,
+        program: 'BS Information Technology',
+        s1: { A: 0, B: 0, C: 2, D: 0, E: 0, F: 0 },
+        s2: { C1: 2 },
+        scopePreference: 'none',
+      },
+    );
+    expect(res.matches[0]?.id).toBe('swits');
+    expect(res.matches[0]?.reason).toContain('BS Information Technology');
   });
 });
