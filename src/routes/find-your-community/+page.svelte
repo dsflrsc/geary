@@ -711,7 +711,10 @@
   {:else if step === 'results'}
     <section in:fly={{ y: 12, duration: 220 }} class="w-full space-y-6">
       <header class="border-b border-border-subtle pb-4">
-        <h1 class="font-heading text-2xl font-extrabold tracking-tight text-ink-primary sm:text-3xl">
+        <h1 class="flex items-center gap-2.5 font-heading text-2xl font-extrabold tracking-tight text-ink-primary sm:text-3xl">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 shrink-0 text-brand-crimson sm:h-7 sm:w-7" aria-hidden="true">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
           Your Results
         </h1>
       </header>
