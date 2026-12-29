@@ -201,9 +201,6 @@
     <h1 class="mt-2 font-heading text-3xl font-extrabold tracking-tight text-ink-primary sm:text-4xl">
       Geary API
     </h1>
-    <p class="mt-3 max-w-2xl text-pretty text-base leading-relaxed text-ink-secondary sm:text-lg">
-      Free, read-only BulSU data for your apps, Discord bots, and capstone projects. No sign-up or API key needed. Call it straight from the browser or any backend.
-    </p>
 
     <div class="mt-6 flex flex-wrap items-center gap-2 rounded-xl border border-border-subtle bg-surface-card p-3">
       <span class="rounded-md bg-brand-crimson-wash px-2 py-1 text-xs font-semibold text-brand-crimson">BASE URL</span>
@@ -231,9 +228,6 @@
       <div class="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 id="explorer-heading" class="font-heading text-xl font-bold text-ink-primary">Try it live</h2>
-          <p class="mt-1 text-sm text-ink-secondary">
-            Pick a dataset, tweak a filter, and run a real request right here.
-          </p>
         </div>
       </div>
 
@@ -438,9 +432,6 @@
     <!-- 3. Common things to build (Recipes) -->
     <section aria-labelledby="recipes-heading">
       <h2 id="recipes-heading" class="font-heading text-xl font-bold text-ink-primary">Common things to build</h2>
-      <p class="mt-1 text-sm text-ink-secondary">
-        Click any recipe to load it straight into the explorer above.
-      </p>
 
       <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {#each recipes as recipe (recipe.id)}
@@ -475,9 +466,6 @@
     <section aria-labelledby="datasets-heading" class="space-y-6">
       <div>
         <h2 id="datasets-heading" class="font-heading text-xl font-bold text-ink-primary">Available datasets</h2>
-        <p class="mt-1 text-sm text-ink-secondary">
-          Generated live from Geary's database, so you don't need to guess valid slugs or filter keys.
-        </p>
       </div>
 
       {#if data.directories.length > 0}
@@ -545,9 +533,6 @@
     <!-- 5. Compact tabbed endpoint reference -->
     <section aria-labelledby="reference-heading">
       <h2 id="reference-heading" class="font-heading text-xl font-bold text-ink-primary">Endpoint reference</h2>
-      <p class="mt-1 text-sm text-ink-secondary">
-        Query parameters and response shapes by resource.
-      </p>
 
       <Tabs.Root value={referenceTab} onValueChange={(v) => (referenceTab = v as ExplorerDomain)} class="mt-4">
         <Tabs.List class="inline-flex rounded-xl border border-border-subtle bg-surface-card p-1">

@@ -6,7 +6,7 @@
   import SearchBar from './SearchBar.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
 
-  export type NavSection = 'home' | 'articles' | 'documents' | 'directories' | 'calendar' | 'contribute' | 'map' | 'about' | 'booths' | 'gwa-calculator' | 'api';
+  export type NavSection = 'home' | 'articles' | 'documents' | 'directories' | 'find-your-community' | 'calendar' | 'contribute' | 'map' | 'about' | 'booths' | 'gwa-calculator' | 'api';
 
   export interface HeaderAdminUser {
     githubLogin: string;
@@ -27,6 +27,7 @@
     { label: 'Student Guides', href: '/guides', key: 'articles' as const, icon: 'M12 7v14 M3 18V5a2 2 0 0 1 2-2h2a5 5 0 0 1 5 4 5 5 0 0 1 5-4h2a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1h-3a5 5 0 0 0-5 2 5 5 0 0 0-5-2H4a1 1 0 0 1-1-1Z' },
     { label: 'Documents', href: '/documents', key: 'documents' as const, icon: 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z M14 2v4a2 2 0 0 0 2 2h4 M9 13h6 M9 17h6' },
     { label: 'Directories', href: '/directories', key: 'directories' as const, icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75' },
+    { label: 'Find Your Community', href: '/find-your-community', key: 'find-your-community' as const, icon: 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z' },
     { label: 'Academic Calendar', href: '/calendar', key: 'calendar' as const, icon: 'M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16' },
     { label: 'Campus Map', href: '/map', key: 'map' as const, icon: 'M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z' },
     { label: 'GWA Calculator', href: 'https://gwa-calculator.bulsu.tools/', key: 'gwa-calculator' as const, icon: 'M5 3h14v18H5z M8 6h8v3H8z M8 13h.01 M12 13h.01 M16 13h.01 M8 17h.01 M12 17h.01 M16 17h.01' },
@@ -150,7 +151,7 @@
             aria-expanded={exploreOpen}
             aria-haspopup="true"
             onclick={() => (exploreOpen = !exploreOpen)}
-            class={`flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium ${currentSection === 'articles' || currentSection === 'documents' || currentSection === 'directories' || currentSection === 'calendar' || currentSection === 'map' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-secondary hover:bg-surface-subtle hover:text-brand-crimson'}`}
+            class={`flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium ${currentSection === 'articles' || currentSection === 'documents' || currentSection === 'directories' || currentSection === 'find-your-community' || currentSection === 'calendar' || currentSection === 'map' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-secondary hover:bg-surface-subtle hover:text-brand-crimson'}`}
           >
             Student Resources
             <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" class="h-4 w-4"><path d="m4 6 4 4 4-4" /></svg>
@@ -278,7 +279,7 @@
       <li><a href="/" aria-current={currentSection === 'home' ? 'page' : undefined} class={`flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium ${currentSection === 'home' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-primary hover:bg-canvas-paper'}`}>Home</a></li>
       <li>
         <Collapsible.Root bind:open={mobileExploreOpen} class="group">
-          <Collapsible.Trigger class={`flex w-full min-h-[44px] cursor-pointer items-center justify-between rounded-lg px-3 text-sm font-medium [&::-webkit-details-marker]:hidden ${currentSection === 'articles' || currentSection === 'documents' || currentSection === 'directories' || currentSection === 'calendar' || currentSection === 'map' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-primary hover:bg-canvas-paper'}`}>Student Resources <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" class="h-4 w-4"><path d="m4 6 4 4 4-4" /></svg></Collapsible.Trigger>
+          <Collapsible.Trigger class={`flex w-full min-h-[44px] cursor-pointer items-center justify-between rounded-lg px-3 text-sm font-medium [&::-webkit-details-marker]:hidden ${currentSection === 'articles' || currentSection === 'documents' || currentSection === 'directories' || currentSection === 'find-your-community' || currentSection === 'calendar' || currentSection === 'map' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-primary hover:bg-canvas-paper'}`}>Student Resources <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" class="h-4 w-4"><path d="m4 6 4 4 4-4" /></svg></Collapsible.Trigger>
           <Collapsible.Content class="geary-disclosure">
           <ul class="ml-3 origin-top border-l border-border-subtle pl-2">
             {#each EXPLORE_LINKS as item (item.key)}
