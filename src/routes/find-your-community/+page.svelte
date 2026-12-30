@@ -183,10 +183,6 @@
     void goto('/find-your-community', { replaceState: true });
   }
 
-  function changeCampus() {
-    step = 'eligibility';
-  }
-
   function selectCampus(campus: CanonicalCampus) {
     quizState.campus = campus;
     quizState.program = '';
@@ -425,7 +421,14 @@
         disabled={loading}
         class="mt-8 inline-flex h-12 min-w-[160px] cursor-pointer items-center justify-center rounded-xl bg-brand-crimson-solid px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-crimson-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-crimson disabled:cursor-wait disabled:opacity-60"
       >
-        {loading ? 'Loading…' : 'Start'}
+        {#if loading}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" class="h-4 w-4 animate-spin" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+          </svg>
+          <span class="sr-only">Loading</span>
+        {:else}
+          Start
+        {/if}
       </Button.Root>
     </section>
 
@@ -724,46 +727,57 @@
         <Button.Root
           type="button"
           onclick={() => void copyShareLink()}
-          class="inline-flex h-9 cursor-pointer items-center rounded-lg bg-brand-crimson-solid px-3.5 text-xs font-semibold text-white hover:bg-brand-crimson-hover"
+          class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-brand-crimson-solid px-3.5 text-xs font-semibold text-white hover:bg-brand-crimson-hover"
         >
-          {copied ? 'Link copied' : 'Copy results link'}
+          {#if copied}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            Link copied
+          {:else}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+            </svg>
+            Copy results link
+          {/if}
         </Button.Root>
         <Button.Root
           type="button"
           onclick={() => resetQuiz('quiz')}
-          class="inline-flex h-9 cursor-pointer items-center rounded-lg border border-border-subtle bg-surface-card px-3.5 text-xs font-semibold text-ink-primary hover:bg-surface-subtle"
+          class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-card px-3.5 text-xs font-semibold text-ink-primary hover:bg-surface-subtle"
         >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
           Retake
-        </Button.Root>
-        <Button.Root
-          type="button"
-          onclick={changeCampus}
-          class="inline-flex h-9 cursor-pointer items-center rounded-lg border border-border-subtle bg-surface-card px-3.5 text-xs font-semibold text-ink-primary hover:bg-surface-subtle"
-        >
-          Change campus
         </Button.Root>
       </div>
 
       <!-- Filter pills -->
       <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter matches">
         {#each [
-          { id: 'top', label: 'Top picks' },
-          { id: 'organizations', label: 'Organizations' },
-          { id: 'cultural', label: 'Cultural' },
-          { id: 'publications', label: 'Publications' },
-          { id: 'governments', label: 'Governments' },
+          { id: 'top', label: 'Top picks', icon: 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z' },
+          { id: 'organizations', label: 'Organizations', icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75' },
+          { id: 'cultural', label: 'Cultural', icon: 'M9 18V5l12-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z' },
+          { id: 'publications', label: 'Publications', icon: 'M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2 M18 14h-8 M15 18h-5 M10 6h8v4h-8V6Z' },
+          { id: 'governments', label: 'Governments', icon: 'M3 21h18 M4 18h16 M6 18v-7 M10 18v-7 M14 18v-7 M18 18v-7 M12 3l9 6H3z' },
         ] as tab (tab.id)}
           <Button.Root
             type="button"
             role="tab"
             aria-selected={activeFilter === tab.id}
             onclick={() => (activeFilter = tab.id as ResultFilter)}
-            class={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+            class={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               activeFilter === tab.id
                 ? 'bg-brand-crimson-solid text-white'
                 : 'border border-border-subtle bg-surface-card text-ink-secondary hover:border-brand-crimson hover:text-ink-primary'
             }`}
           >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+              <path d={tab.icon} />
+            </svg>
             {tab.label}
           </Button.Root>
         {/each}

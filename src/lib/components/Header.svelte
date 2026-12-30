@@ -158,14 +158,14 @@
           </button>
           <div
             inert={!exploreOpen}
-            class={`absolute left-0 top-full z-50 mt-2 w-52 origin-top-left rounded-xl border border-border-subtle bg-surface-card p-1.5 shadow-lg motion-safe:transition-[opacity,transform,visibility] motion-safe:duration-150 ease-out ${
+            class={`absolute left-0 top-full z-50 mt-2 w-60 origin-top-left rounded-xl border border-border-subtle bg-surface-card p-1.5 shadow-lg motion-safe:transition-[opacity,transform,visibility] motion-safe:duration-150 ease-out ${
               exploreOpen
                 ? 'visible pointer-events-auto translate-y-0 scale-100 opacity-100'
                 : 'invisible pointer-events-none -translate-y-1 scale-[0.97] opacity-0'
             }`}
           >
             {#each EXPLORE_LINKS as item (item.key)}
-              <a href={item.href} target={item.key === 'gwa-calculator' ? '_blank' : undefined} rel={item.key === 'gwa-calculator' ? 'noopener noreferrer' : undefined} aria-current={currentSection === item.key ? 'page' : undefined} class={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm ${currentSection === item.key ? 'bg-brand-crimson-wash font-semibold text-brand-crimson' : 'text-ink-primary hover:bg-surface-subtle'}`}>
+              <a href={item.href} target={item.key === 'gwa-calculator' ? '_blank' : undefined} rel={item.key === 'gwa-calculator' ? 'noopener noreferrer' : undefined} aria-current={currentSection === item.key ? 'page' : undefined} class={`flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm ${currentSection === item.key ? 'bg-brand-crimson-wash font-semibold text-brand-crimson' : 'text-ink-primary hover:bg-surface-subtle'}`}>
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-ink-muted">
                   <path d={item.icon} />
                 </svg>
