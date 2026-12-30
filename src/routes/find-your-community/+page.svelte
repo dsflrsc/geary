@@ -75,7 +75,7 @@
   const ogImageUrl = $derived(new URL('/og-image.png', page.url.origin).href);
 
   const topBranches = $derived(getTopBranches(quizState.s1));
-  const stage2Questions = $derived(getStage2Questions(topBranches, quizState.college));
+  const stage2Questions = $derived(getStage2Questions(topBranches, quizState.college, quizState.program));
   const deck = $derived<QuizQuestion[]>([...STAGE_1_QUESTIONS, ...stage2Questions]);
   const currentCard = $derived(deck[cardIndex]);
   const progressValue = $derived(
