@@ -429,6 +429,21 @@ export function getTopBranches(s1: Partial<Record<BranchId, AnswerValue>>): Bran
   return scored.slice(0, 2).map((item) => item.branch);
 }
 
+function inferBranchCIdFromProgram(program: string): string | undefined {
+  const p = program.toLowerCase();
+  if (!p) return undefined;
+  if (/information technology|computer science|information system|data science|cyber|library/.test(p)) return 'C1';
+  if (/architecture|fine arts|interior|landscape|industrial design/.test(p)) return 'C2';
+  if (/account|business|entrepreneur|finance|marketing|economics|office admin/.test(p)) return 'C3';
+  if (/engineer|industrial tech|automotive|electrical|electronics|mechanical|civil|mechatronic|welding|drafting|food tech/.test(p)) return 'C4';
+  if (/mathematics|biology|chemistry|physics|statistic|meteorolog|science/.test(p)) return 'C5';
+  if (/nursing|medical|health|pharmacy|nutrition|exercise|sports|physical therapy/.test(p)) return 'C6';
+  if (/education|teaching|teacher|btled|beed|bsed|beced/.test(p)) return 'C7';
+  if (/law|legal|psych|communication|journalism|criminolog|politic|history|philosophy|social|literature|english|filipino|malikhaing/.test(p)) return 'C8';
+  if (/hospitality|tourism|culinary|hotel/.test(p)) return 'C9';
+  return undefined;
+}
+
 /**
  * Return Stage-2 follow-up questions for triggered top-2 branches.
  * NEVER slices Branch A or Branch E so no category (e.g. Theater, Spiritual) is dropped.
@@ -436,12 +451,15 @@ export function getTopBranches(s1: Partial<Record<BranchId, AnswerValue>>): Bran
 export function getStage2Questions(
   topBranches: BranchId[],
   college: string,
+  program = '',
 ): QuizQuestion[] {
   const questions: QuizQuestion[] = [];
   for (const branch of topBranches) {
     if (branch === 'C') {
       const allC = [...STAGE_2_QUESTIONS.C];
-      const matchId = college && college !== UNDECIDED_COLLEGE ? COLLEGE_TO_BRANCH_C_ID[college] : undefined;
+      const matchId =
+        (college && college !== UNDECIDED_COLLEGE ? COLLEGE_TO_BRANCH_C_ID[college] : undefined) ??
+        inferBranchCIdFromProgram(program);
       if (matchId) {
         const matched = allC.find((q) => q.id === matchId);
         const others = allC.filter((q) => q.id !== matchId).slice(0, 2);
@@ -557,7 +575,7 @@ export function computeQuizResults(
   const campus = state.campus || 'Main Campus';
   const college = campus === 'Main Campus' ? state.college : '';
   const topBranches = getTopBranches(state.s1);
-  const s2Questions = getStage2Questions(topBranches, college);
+  const s2Questions = getStage2Questions(topBranches, college, state.program ?? '');
 
   const branchOrder: BranchId[] = ['A', 'B', 'C', 'D', 'E', 'F'];
   const maxRaw = 2;
@@ -581,6 +599,8 @@ export function computeQuizResults(
   for (const q of STAGE_1_QUESTIONS) {
     const ans = state.s1[q.branch] ?? 0;
     if (ans === 0) continue;
+    // Stage 2 is authoritative for triggered branches; Branch C never broadcasts to all 9 categories.
+    if (q.branch === 'C' || topBranches.includes(q.branch)) continue;
     for (const c of q.targets.orgCategories ?? []) orgCatScore.set(c, (orgCatScore.get(c) ?? 0) + ans);
     for (const c of q.targets.culturalCategories ?? []) culturalCatScore.set(c, (culturalCatScore.get(c) ?? 0) + ans);
     if (q.targets.includePublications) pubBoost += ans;

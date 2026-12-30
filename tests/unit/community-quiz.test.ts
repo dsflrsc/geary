@@ -248,7 +248,7 @@ describe('Find Your Community quiz (v1)', () => {
     const state: QuizState = {
       campus: 'Bustos Campus',
       college: '',
-      s1: { A: 2, B: 2, C: 2, D: 2, E: 2, F: 2 },
+      s1: { A: 0, B: 2, C: 2, D: 2, E: 0, F: 0 },
       s2: { C1: 2, B1: 2, D2: 2 },
       scopePreference: 'none',
     };
@@ -290,5 +290,67 @@ describe('Find Your Community quiz (v1)', () => {
     );
     expect(res.matches[0]?.id).toBe('swits');
     expect(res.matches[0]?.reason).toContain('BS Information Technology');
+  });
+
+  test('never leaks unasked Stage 1 C categories or overrides Stage 2 No answers', () => {
+    const menesesData: CommunityDirectoriesData = {
+      organizations: [
+        { id: 'csbyte', name: 'CSBYTE', campus: 'Meneses Campus', type: 'Campus-specific', category: 'Computing and IT' },
+        { id: 'baorg', name: 'BA Org', campus: 'Meneses Campus', type: 'Campus-specific', category: 'Business, Finance, and Marketing' },
+        { id: 'aits', name: 'AITS', campus: 'Meneses Campus', type: 'Campus-specific', category: 'Engineering and Industrial Technology' },
+        { id: 'cehm', name: 'CEHM', campus: 'Meneses Campus', type: 'Campus-specific', category: 'Hospitality, Tourism, and Culinary' },
+        { id: 'kapinas', name: 'KapinasFil', campus: 'Meneses Campus', type: 'Campus-specific', category: 'Humanities, Law, and Social Sciences' },
+        { id: 'sipnayan', name: 'Sipnayan', campus: 'Meneses Campus', type: 'Campus-specific', category: 'Science and Mathematics' },
+        { id: 'seed', name: 'SEED', campus: 'Meneses Campus', type: 'Campus-specific', category: 'Education and Teaching' },
+        { id: 'woodpushers', name: 'Bulakan Wood Pushers', campus: 'Meneses Campus', type: 'Campus-specific', category: 'Sports, Fitness, and Esports' },
+      ],
+      cultural: [],
+      publications: [],
+      governments: [],
+      lastUpdated: null,
+    };
+
+    const res = computeQuizResults(menesesData, {
+      campus: 'Meneses Campus',
+      college: '',
+      program: 'BS Information Technology',
+      s1: { A: 0, B: 0, C: 2, D: 0, E: 0, F: 2 },
+      s2: { C1: 2, C2: 2, C3: 2, F1: 2, F2: 2 },
+      scopePreference: 'none',
+    });
+    const ids = res.matches.map((m) => m.id);
+    expect(ids).toContain('csbyte');
+    expect(ids).toContain('baorg');
+    expect(ids).toContain('woodpushers');
+    expect(ids).not.toContain('aits');
+    expect(ids).not.toContain('cehm');
+    expect(ids).not.toContain('kapinas');
+    expect(ids).not.toContain('sipnayan');
+    expect(ids).not.toContain('seed');
+
+    // Non-triggered Branch C (#3+) also must not broadcast to all 9 academic categories
+    const cThird = computeQuizResults(menesesData, {
+      campus: 'Meneses Campus',
+      college: '',
+      s1: { A: 2, B: 2, C: 2, D: 0, E: 0, F: 0 },
+      s2: { A1: 0, A2: 0, A3: 0, B1: 0, B2: 0 },
+      scopePreference: 'none',
+    });
+    expect(cThird.matches).toEqual([]);
+
+    // Stage 2 No overrides Stage 1 Yes for triggered Branch A
+    const theaterOff = computeQuizResults(mockData, {
+      campus: 'Main Campus',
+      college: UNDECIDED_COLLEGE,
+      s1: { A: 2, B: 0, C: 0, D: 0, E: 0, F: 0 },
+      s2: { A1: 2, A2: 0, A3: 0 },
+      scopePreference: 'none',
+    });
+    expect(theaterOff.matches.map((m) => m.id)).toContain('saring-himig');
+    expect(theaterOff.matches.map((m) => m.id)).not.toContain('entablado');
+
+    // Satellite program seeds Branch C Stage 2 when college is empty
+    const seeded = getStage2Questions(['C'], '', 'BS Hospitality Management');
+    expect(seeded[0]?.id).toBe('C9');
   });
 });
