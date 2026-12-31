@@ -14,8 +14,14 @@ import { loadLegacyArticleToDirectorySlug } from '#lib/server/repositories/direc
 import { loadPublicRelationshipsForEntity } from '#lib/server/directories/public-relations';
 import { loadReviewStateForEntity } from '#lib/server/repositories/freshness';
 import { evaluateFreshness } from '#lib/freshness';
+import { LEGACY_GUIDE_REDIRECTS } from '#lib/guide-redirects';
 
 export const load: PageServerLoad = async ({ params, url, platform }) => {
+  const redirectedTarget = LEGACY_GUIDE_REDIRECTS[params.slug];
+  if (redirectedTarget) {
+    redirect(301, `${redirectedTarget}${url.search}`);
+  }
+
   const db = await getDb(platform?.env);
   const article = await loadArticleBySlug(params.slug, platform?.env, db);
 

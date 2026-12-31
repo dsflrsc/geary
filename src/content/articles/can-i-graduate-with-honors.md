@@ -1,5 +1,5 @@
 ---
-title: "Can I Graduate With Honors?"
+title: "BulSU Latin Honors Requirements (2026): Summa, Magna & Cum Laude"
 category: "graduation"
 categoryIcon: "graduation"
 updatedDate: 2026-11-29

@@ -1,5 +1,6 @@
 import type { RequestHandler } from './$types';
 import { requestOrigin } from '#lib/seo-runtime';
+import { LEGACY_GUIDE_REDIRECTS } from '#lib/guide-redirects';
 import { LONG_CACHE_HEADERS } from '#lib/server/cache';
 import { getDb } from '#lib/server/db';
 import { logServerError } from '#lib/server/log';
@@ -26,7 +27,7 @@ export const GET: RequestHandler = async ({ url, platform }) => {
       loadDirectorySitemapEntries(platform?.env, db),
     ]);
 
-    const staticPaths = ['/', '/guides', '/documents', '/directories', '/calendar', '/map', '/about', '/contribute', '/terms', '/privacy'];
+    const staticPaths = ['/', '/guides', '/find-your-community', '/documents', '/directories', '/calendar', '/map', '/about', '/contribute', '/terms', '/privacy'];
     const entries: Array<{ loc: string; lastmod?: string }> = [];
 
     for (const path of staticPaths) {
@@ -48,6 +49,7 @@ export const GET: RequestHandler = async ({ url, platform }) => {
     }
 
     for (const article of articles) {
+      if (article.slug in LEGACY_GUIDE_REDIRECTS) continue;
       entries.push({
         loc: new URL(`/guides/${article.slug}`, origin).href,
         lastmod: new Date(article.updatedDate).toISOString(),
