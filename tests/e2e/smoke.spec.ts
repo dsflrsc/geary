@@ -186,7 +186,7 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
     await expect.poll(() => indexFetchCount).toBe(1);
 
     const firstOption = page.locator('main [role="option"]').first();
-    await expect(firstOption).toContainText('Can I Graduate With Honors?');
+    await expect(firstOption).toContainText('BulSU Latin Honors Requirements (2026): Summa, Magna & Cum Laude');
     await expect(firstOption).toBeVisible();
 
     const isOptionOnTop = await firstOption.evaluate((el) => {
@@ -229,7 +229,7 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
     await expect(input).toHaveAttribute('data-search-ready', 'true');
     await input.fill('Latin Honors');
     const result = page.locator('main [role="option"]').first();
-    await expect(result).toContainText('Can I Graduate With Honors?');
+    await expect(result).toContainText('BulSU Latin Honors Requirements (2026): Summa, Magna & Cum Laude');
     await input.press('Enter');
     await expect(page).toHaveURL(/\/guides\/can-i-graduate-with-honors\/?$/);
 
@@ -248,7 +248,7 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
       await expect(mobileInput).toHaveAttribute('data-search-ready', 'true');
       await mobileInput.fill('Latin Honors');
       const mobileResult = mobilePage.locator('main [role="option"]').first();
-      await expect(mobileResult).toContainText('Can I Graduate With Honors?');
+      await expect(mobileResult).toContainText('BulSU Latin Honors Requirements (2026): Summa, Magna & Cum Laude');
       await mobileResult.tap();
       await expect(mobilePage).toHaveURL(/\/guides\/can-i-graduate-with-honors\/?$/);
     } finally {
@@ -693,7 +693,7 @@ Test body.
     expect(guidesLd.some((d) => d['@type'] === 'BreadcrumbList')).toBe(true);
 
     await page.goto('/guides/can-i-graduate-with-honors');
-    await expect(page).toHaveTitle('Can I Graduate With Honors?');
+    await expect(page).toHaveTitle('BulSU Latin Honors Requirements (2026): Summa, Magna & Cum Laude');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       /\/guides\/can-i-graduate-with-honors\/?$/,
