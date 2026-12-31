@@ -367,3 +367,25 @@ export const reviewState = sqliteTable('review_state', {
   index('review_state_verified_at_idx').on(table.verifiedAt),
   check('review_interval_positive', sql`${table.reviewIntervalDays} > 0`),
 ]);
+
+export const redirects = sqliteTable('redirects', {
+  sourcePath: text('source_path').primaryKey(),
+  targetPath: text('target_path'),
+  statusCode: integer('status_code').notNull().default(301),
+  reason: text('reason'),
+  hitCount: integer('hit_count').notNull().default(0),
+  createdAt: integer('created_at').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+}, (table) => [
+  index('redirects_target_path_idx').on(table.targetPath),
+  check('redirects_status_code_check', sql`${table.statusCode} in (301, 410)`),
+]);
+
+export const notFoundHits = sqliteTable('not_found_hits', {
+  path: text('path').primaryKey(),
+  hitCount: integer('hit_count').notNull().default(1),
+  lastSeenAt: integer('last_seen_at').notNull(),
+  sampleReferrer: text('sample_referrer'),
+}, (table) => [
+  index('not_found_hits_count_idx').on(table.hitCount),
+]);

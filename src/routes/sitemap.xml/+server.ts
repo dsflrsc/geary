@@ -7,6 +7,7 @@ import { logServerError } from '#lib/server/log';
 import { loadArticleSitemapEntries } from '#lib/server/repositories/articles';
 import { loadDocumentSitemapEntries } from '#lib/server/repositories/documents';
 import { loadDirectorySitemapEntries } from '#lib/server/repositories/directories';
+import { listRedirectSourcePaths } from '#lib/server/repositories/redirects';
 
 function escapeXml(value: string): string {
   return value
@@ -21,10 +22,11 @@ export const GET: RequestHandler = async ({ url, platform }) => {
   try {
     const origin = requestOrigin(url);
     const db = await getDb(platform?.env);
-    const [articles, allDocuments, allDirectories] = await Promise.all([
+    const [articles, allDocuments, allDirectories, redirectSources] = await Promise.all([
       loadArticleSitemapEntries(platform?.env, db),
       loadDocumentSitemapEntries(platform?.env, db),
       loadDirectorySitemapEntries(platform?.env, db),
+      listRedirectSourcePaths(db).catch(() => new Set<string>()),
     ]);
 
     const staticPaths = ['/', '/guides', '/find-your-community', '/documents', '/directories', '/calendar', '/map', '/about', '/contribute', '/terms', '/privacy'];
@@ -35,23 +37,28 @@ export const GET: RequestHandler = async ({ url, platform }) => {
     }
 
     for (const doc of allDocuments) {
+      const path = `/documents/${doc.slug}`;
+      if (redirectSources.has(path)) continue;
       entries.push({
-        loc: new URL(`/documents/${doc.slug}`, origin).href,
+        loc: new URL(path, origin).href,
         lastmod: new Date(doc.updatedDate).toISOString(),
       });
     }
 
     for (const dir of allDirectories) {
+      const path = `/directories/${dir.slug}`;
+      if (redirectSources.has(path)) continue;
       entries.push({
-        loc: new URL(`/directories/${dir.slug}`, origin).href,
+        loc: new URL(path, origin).href,
         lastmod: new Date(dir.updatedDate).toISOString(),
       });
     }
 
     for (const article of articles) {
-      if (article.slug in LEGACY_GUIDE_REDIRECTS) continue;
+      const path = `/guides/${article.slug}`;
+      if (article.slug in LEGACY_GUIDE_REDIRECTS || redirectSources.has(path)) continue;
       entries.push({
-        loc: new URL(`/guides/${article.slug}`, origin).href,
+        loc: new URL(path, origin).href,
         lastmod: new Date(article.updatedDate).toISOString(),
       });
     }

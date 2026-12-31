@@ -1,6 +1,8 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { addArticleCategory, deleteArticle, updateArticleCategory } from '#lib/server/repositories/admin';
+import { getDb } from '#lib/server/db';
+import { upsertRedirect } from '#lib/server/repositories/redirects';
 import { loadAllArticles, loadDynamicCategories } from '#lib/server/repositories/articles';
 
 export const load: PageServerLoad = async ({ platform }) => {
@@ -32,10 +34,21 @@ export const actions: Actions = {
   delete: async ({ request, locals, platform }) => {
     const form = await request.formData();
     const slug = String(form.get('slug') ?? '').trim();
+    const redirectTarget = String(form.get('redirectTarget') ?? '').trim();
+    const markGone = form.get('markGone') === '1';
     if (!slug) return fail(400, { error: 'Missing slug' });
 
     try {
       await deleteArticle(slug, locals.adminUser!.githubLogin, platform?.env);
+      if (redirectTarget || markGone) {
+        const db = await getDb(platform?.env);
+        await upsertRedirect(db, {
+          sourcePath: `/guides/${slug}`,
+          targetPath: markGone ? null : redirectTarget,
+          statusCode: markGone ? 410 : 301,
+          reason: 'guide-delete',
+        });
+      }
       return { deleted: slug };
     } catch (err) {
       return fail(400, { error: err instanceof Error ? err.message : 'Failed to delete article' });
