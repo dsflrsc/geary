@@ -18,7 +18,7 @@ bun run dev:docker
 bun run db:sync:dev
 ```
 
-Stop containers with `bun run dev:docker:down`. Without Docker, `bun install && bun run dev` starts SvelteKit against a local SQLite database.
+Stop containers with `bun run dev:docker:down`. Without Docker, `bun install && bun run dev` starts SvelteKit against a local or production SQLite database.
 
 Environment variables (`PUBLIC_SITE_URL`, Turnstile, and local Workers AI keys for Ask Geary) are documented in [docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md#environment-variables--optional-services).
 
