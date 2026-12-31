@@ -709,7 +709,7 @@ Test body.
     );
     await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
       'content',
-      /Can I Graduate With Honors\?.*Geary BulSU Student Guide/,
+      /BulSU Latin Honors Requirements \(2026\): Summa, Magna & Cum Laude.*Geary BulSU Student Guide/,
     );
     const articleLd = await page
       .locator('script[type="application/ld+json"]')
