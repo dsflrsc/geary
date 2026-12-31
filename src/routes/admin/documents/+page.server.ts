@@ -6,6 +6,8 @@ import {
   deleteDocument,
   updateDocumentCategory,
 } from '#lib/server/repositories/admin';
+import { getDb } from '#lib/server/db';
+import { upsertRedirect } from '#lib/server/repositories/redirects';
 import { loadAllDocumentsFromDb, loadDocumentCategories } from '#lib/server/repositories/documents';
 
 export const load: PageServerLoad = async ({ platform }) => {
@@ -31,10 +33,21 @@ export const actions: Actions = {
   delete: async ({ request, locals, platform }) => {
     const form = await request.formData();
     const slug = String(form.get('slug') ?? '').trim();
+    const redirectTarget = String(form.get('redirectTarget') ?? '').trim();
+    const markGone = form.get('markGone') === '1';
     if (!slug) return fail(400, { error: 'Missing document slug.' });
 
     try {
       await deleteDocument(slug, locals.adminUser!.githubLogin, platform?.env);
+      if (redirectTarget || markGone) {
+        const db = await getDb(platform?.env);
+        await upsertRedirect(db, {
+          sourcePath: `/documents/${slug}`,
+          targetPath: markGone ? null : redirectTarget,
+          statusCode: markGone ? 410 : 301,
+          reason: 'document-delete',
+        });
+      }
     } catch (err) {
       return fail(400, { error: err instanceof Error ? err.message : 'Failed to delete document.' });
     }

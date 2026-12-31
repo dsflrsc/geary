@@ -8,6 +8,12 @@ import {
   verifySessionToken,
 } from '#lib/server/auth';
 import { logServerError } from '#lib/server/log';
+import { getDb } from '#lib/server/db';
+import {
+  incrementRedirectHit,
+  lookupRedirect,
+  recordNotFoundHit,
+} from '#lib/server/repositories/redirects';
 
 const PUBLIC_ADMIN_PATHS = new Set(['/admin/login', '/admin/auth/callback', '/admin/logout']);
 
@@ -56,7 +62,37 @@ export const handle: Handle = async ({ event, resolve }) => {
     redirect(303, '/admin/login');
   }
 
-  const response = applySecurityHeaders(await resolve(event));
+  let response = await resolve(event);
+  if (
+    response.status === 404 &&
+    (event.request.method === 'GET' || event.request.method === 'HEAD') &&
+    !isAdminRoute &&
+    !pathname.startsWith('/api/')
+  ) {
+    try {
+      const db = await getDb(event.platform?.env);
+      const hit = await lookupRedirect(db, pathname);
+      if (hit) {
+        void incrementRedirectHit(db, hit.sourcePath).catch(() => {});
+        if (hit.statusCode === 410) {
+          response = new Response('Gone', {
+            status: 410,
+            headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' },
+          });
+        } else if (hit.targetPath) {
+          response = new Response(null, {
+            status: 301,
+            headers: { location: `${hit.targetPath}${event.url.search}` },
+          });
+        }
+      } else {
+        void recordNotFoundHit(db, pathname, event.request.headers.get('referer')).catch(() => {});
+      }
+    } catch (err) {
+      logServerError(err, { scope: 'seonator.hook', route: pathname });
+    }
+  }
+  response = applySecurityHeaders(response);
   if (isAdminRoute || pathname === '/contribute') {
     response.headers.set('cache-control', 'no-store');
   } else if (event.locals.adminUser) {

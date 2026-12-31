@@ -316,6 +316,13 @@
       "when": 1798318800000,
       "tag": "0044_satellite_campus_buildings",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "6",
+      "when": 1798691400000,
+      "tag": "0047_redirects_and_not_found_hits",
+      "breakpoints": true
     }
   ]
 }

@@ -4,7 +4,7 @@ import { unlinkSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { migrate } from 'drizzle-orm/libsql/migrator';
 import { getDb } from '../../src/lib/server/db';
-import { adminAuditLogs, contributions, editorInvites } from '../../src/lib/server/db/schema';
+import { adminAuditLogs, contributions, editorInvites, notFoundHits } from '../../src/lib/server/db/schema';
 import { pruneExpiredRetentionData } from '../../src/lib/server/retention';
 
 const dbPath = resolve(import.meta.dir, '.tmp-retention.db');
@@ -80,6 +80,21 @@ describe('Data retention pruning (ENG-COMP-001)', () => {
         createdAt: '2026-10-01T00:00:00.000Z',
       },
     ]);
+
+    await db.insert(notFoundHits).values([
+      {
+        path: '/guides/expired-404',
+        hitCount: 2,
+        lastSeenAt: Date.parse('2026-11-01T00:00:00.000Z'),
+        sampleReferrer: null,
+      },
+      {
+        path: '/guides/recent-404',
+        hitCount: 1,
+        lastSeenAt: Date.parse('2026-12-20T00:00:00.000Z'),
+        sampleReferrer: null,
+      },
+    ]);
   });
 
   afterAll(() => {
@@ -99,12 +114,14 @@ describe('Data retention pruning (ENG-COMP-001)', () => {
       resolvedContributions: 1,
       expiredInvites: 1,
       auditLogs: 1,
+      notFoundHits: 1,
     });
 
     const db = await getDb(env);
     expect(await db.select().from(contributions)).toHaveLength(3);
     expect(await db.select().from(editorInvites)).toHaveLength(2);
     expect(await db.select().from(adminAuditLogs)).toHaveLength(2);
+    expect(await db.select().from(notFoundHits)).toHaveLength(2);
   });
 
   test('apply deletes only expired records and preserves active/recent rows', async () => {
@@ -114,6 +131,7 @@ describe('Data retention pruning (ENG-COMP-001)', () => {
       resolvedContributions: 1,
       expiredInvites: 1,
       auditLogs: 1,
+      notFoundHits: 1,
     });
 
     const db = await getDb(env);
@@ -125,5 +143,8 @@ describe('Data retention pruning (ENG-COMP-001)', () => {
 
     const remainingAudits = (await db.select().from(adminAuditLogs)).map((r) => r.entityId);
     expect(remainingAudits).toEqual(['recent-guide']);
+
+    const remainingNotFound = (await db.select().from(notFoundHits)).map((r) => r.path);
+    expect(remainingNotFound).toEqual(['/guides/recent-404']);
   });
 });
